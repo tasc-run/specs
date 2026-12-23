@@ -1,0 +1,14 @@
+[
+  {"case":"field notebook","rule":"list","accept":true,"value":{"format":"tasc.cartridge.v0","id":"field-notes","applications":["notes","clock"]}},
+  {"case":"smallest set","rule":"identifier","accept":true,"value":{"format":"tasc.cartridge.v0","id":"a","applications":["b"]}},
+  {"case":"maximum bounds","rule":"list","accept":true,"value":{"format":"tasc.cartridge.v0","id":"abcdefghijklmnopqrstuvwxyz123456","applications":["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p"]}},
+  {"case":"extra path","rule":"shape","accept":false,"value":{"format":"tasc.cartridge.v0","id":"a","applications":["b"],"path":"local"}},
+  {"case":"null","rule":"shape","accept":false,"value":null},
+  {"case":"future format","rule":"format","accept":false,"value":{"format":"tasc.cartridge.v1","id":"a","applications":["b"]}},
+  {"case":"repeated separator","rule":"identifier","accept":false,"value":{"format":"tasc.cartridge.v0","id":"a--b","applications":["b"]}},
+  {"case":"long ID","rule":"identifier","accept":false,"value":{"format":"tasc.cartridge.v0","id":"abcdefghijklmnopqrstuvwxyz1234567","applications":["b"]}},
+  {"case":"numeric ID","rule":"identifier","accept":false,"value":{"format":"tasc.cartridge.v0","id":"a","applications":[1]}},
+  {"case":"empty list","rule":"list","accept":false,"value":{"format":"tasc.cartridge.v0","id":"a","applications":[]}},
+  {"case":"duplicate ID","rule":"list","accept":false,"value":{"format":"tasc.cartridge.v0","id":"a","applications":["b","b"]}},
+  {"case":"oversized list","rule":"list","accept":false,"value":{"format":"tasc.cartridge.v0","id":"a","applications":["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q"]}}
+]
