@@ -1,3 +1,5 @@
+<img align="right" width="76" height="76" alt="" src="https://raw.githubusercontent.com/tasc-run/workspace/main/design-system/identity/specs.svg">
+
 # Tasc / Specs
 
 Open specifications, protocol proposals, conformance examples and architecture decisions for Tasc.
