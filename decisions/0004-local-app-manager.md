@@ -18,7 +18,7 @@ On boot prefer the ID `notes-rust`, then try other runnable slots in order. Remo
 
 ## Consequences
 
-Updates require room for both VMs and both live modules. Double banking reserves 1,114,112 bytes for app data. We accept the fixed capacity to keep the commit boundary small. Erasing the only copy in place would make an interrupted transfer destructive. Uninstallation releases the slot logically. The device image remains unencrypted.
+Updates require room for both VMs and both live modules. Double banking reserves 1,114,112 bytes for app packages. The [private database regions](0007-private-sqlite.md#flash-layout-and-migration) occupy separate partitions. A package update keeps the existing database reference and resets the write grant. We accept the fixed capacity to keep the commit boundary small. Erasing the only copy in place would make an interrupted transfer destructive. Uninstallation releases the slot logically. The device image remains unencrypted.
 
 This design assumes trusted local code and an owner-controlled console. It provides no publisher authentication, public distribution, isolation for hostile modules or hardware durability guarantee. The Rust and Go examples share one note and one experimental ABI.
 

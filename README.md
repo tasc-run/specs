@@ -10,7 +10,7 @@ Open specifications, protocol proposals, conformance examples and architecture d
 
 **Early development — establishing the foundations.**
 
-The [cartridge manifest](rfcs/0001-cartridge-manifest.md) and [app package format](rfcs/0002-app-package.md) are drafts. The [App Manager experiment](decisions/0004-local-app-manager.md) covers local installation, updates, removal and Notes permissions in QEMU. The [event experiment](decisions/0006-event-apps.md) covers a native countdown, [Calculator’s button grid](https://ui.tasc.run/), release-specific write access, [private SQLite history](decisions/0007-private-sqlite.md), [Ledger’s paged tables](decisions/0007-private-sqlite.md#sql3-paged-descriptor) and a volatile clipboard. The [driver contract](decisions/0005-device-capabilities.md) covers panel modes, input and service availability.
+The [cartridge manifest](rfcs/0001-cartridge-manifest.md) and [app package format](rfcs/0002-app-package.md) are drafts. The [App Manager experiment](decisions/0004-local-app-manager.md) covers local installation, updates, removal and Notes permissions in QEMU. The [event experiment](decisions/0006-event-apps.md) covers a native countdown, [Calculator’s button grid](https://ui.tasc.run/), release-specific write access, [private SQLite history](decisions/0007-private-sqlite.md), [Ledger’s paged tables](decisions/0007-private-sqlite.md#sql3-paged-descriptor) and a volatile clipboard. The [storage contract](decisions/0007-private-sqlite.md#flash-layout-and-migration) specifies the 64 KiB file limit, block map and migration of legacy databases. The [driver contract](decisions/0005-device-capabilities.md) covers panel modes, input and service availability.
 
 ## Development
 

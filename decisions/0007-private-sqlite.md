@@ -36,11 +36,11 @@ The descriptor remains 164 bytes. Bytes 0–3 contain ASCII `SQL2`, byte 4 holds
 
 Start at version 1. Each table may retain the preceding version or advance by one. The final introduction version must match byte 4. Keep every previously committed table definition and its introduction version unchanged. The first new table must advance the version. Several new tables may share that version. A package may include all intervening steps in a single update. SQL1 supplies the original version 1 table and keeps SQLite’s historical `user_version=0` until migration.
 
-On the first write grant Core encodes all tables into the inactive bank in one transaction, including the new `PRAGMA user_version`. An interrupted migration before publication preserves the previous reference. A same-version rename, removal, reorder, change of type or capacity, gap or downgrade is incompatible. The app package revision increases independently of the schema version.
+On the first write grant Core applies schema changes and sets `PRAGMA user_version` in one transaction. An interrupted migration before publication preserves the previous reference. A same-version rename, removal, reorder, change of type or capacity, gap or downgrade is incompatible. The app package revision increases independently of the schema version.
 
 ### SQL3 paged descriptor
 
-The [SDK](https://github.com/tasc-run/core/tree/main/sdk#paged-tables) selects SQL3 when a versioned schema includes a top-level integer `pages` from 2 to 8. Keep the SQL2 descriptor layout, replace bytes 0–3 with ASCII `SQL3`, store `pages` at byte 6 and keep byte 7 zero. Each logical page repeats all table definitions. The capacity of each table is per page. Their combined packed width must fit in the same 512-byte window on every page.
+The [SDK](https://github.com/tasc-run/core/tree/main/sdk#paged-tables) selects SQL3 when a versioned schema includes a top-level integer `pages` from 2 to 64. Keep the SQL2 descriptor layout, replace bytes 0–3 with ASCII `SQL3`, store `pages` at byte 6 and keep byte 7 zero. Each logical page repeats all table definitions. The capacity of each table is per page. Their combined packed width must fit in the same 512-byte window on every page. At 64 pages the logical capacity is 32 KiB. Earlier runtimes that support only 2–8 pages reject larger descriptors.
 
 The guest addresses rows by a zero-based page and a zero-based local position. Core stores the SQLite primary key as `page * table.rows + local_position`, using each table’s own capacity. Empty rows occupy no SQL record. Row helpers, prepending and filtering operate within the selected page. Prepending drops the last row there without shifting records on other pages.
 
@@ -58,11 +58,44 @@ A version 1 grid guest with `tasc_data` and an SQL3 descriptor may import `tasc.
 
 Core permits four page loads per event, including its views, independently of the eight query calls. Firmware charges a load when it starts reading another page, even if the read fails. Changing pages never saves edits. A dirty window must match its last checkpoint again or reach a successful checkpoint before switching. In read-only mode the owner can enable saving or restart the device and launch the app again to discard edits. Reopening the running app resumes its current page.
 
-### SQL3 flash layout
+### Flash layout and migration
 
-Logical pages are distinct from SQLite’s 1 KiB file pages. The [firmware VFS](https://github.com/tasc-run/core/blob/main/firmware/main/app_pager.c) reads the selected app’s bank. A checkpoint replaces the selected range of each table in one transaction. The [store](https://github.com/tasc-run/core/blob/main/firmware/main/app_store.c) keeps the committed bank immutable, writes changed blocks to the inactive bank and copies unchanged blocks in 1 KiB steps. It verifies the staged bytes and computes a digest before committing the new bank reference in nonvolatile storage (NVS). Only that commit publishes the image. A logical page edit can therefore write a complete file to flash.
+SQL1, SQL2 and SQL3 use the same [firmware VFS](https://github.com/tasc-run/core/blob/main/firmware/main/app_pager.c). SQLite’s file pages are 1 KiB each. The complete file, including the schema and B-tree overhead, must fit in 64 KiB. A dense set of narrow rows can reach this limit before all logical positions are occupied. Overflow leaves the last confirmed checkpoint available after restart. The guest’s 512-byte window excludes the clean copy used for paging, cached page-zero data, SQLite state and working buffers.
 
-The entire file, including schema and B-tree overhead, must fit in one 16 KiB bank. A sparse database can fit even when every declared position could not be populated. On overflow, staging fails and the last confirmed checkpoint remains available after restart. The guest’s 512-byte window does not bound total firmware RAM use. Core also keeps a clean copy, cached page-zero data, SQLite state and working buffers.
+The [4 MiB QEMU layout](https://github.com/tasc-run/core/blob/main/firmware/partitions.csv) keeps the original package banks and NVS offsets. Each of the eight app slots owns separate regions in two data partitions.
+
+| Partition | Start | Size | Slot allocation |
+| --- | ---: | ---: | --- |
+| `appdb` (0x41) | `0x220000` | 256 KiB | Two legacy 16 KiB banks, selectors 1 and 2 |
+| `appblocks` (0x42) | `0x260000` | 1,536 KiB | Two 96 KiB zones, selectors 3 and 4 |
+
+When upgrading an image with the original `appdb` table, the [QEMU launcher](https://github.com/tasc-run/core/blob/main/tools/emulator/flash.mjs) verifies the partition layout and erased tail, creates a private `.pre-appblocks` recovery copy, and preserves NVS, installed packages and both legacy banks. Unknown layouts, occupied space or a conflicting backup stop migration. This step only extends the partition table. Each legacy SQL1, SQL2 or SQL3 file remains readable until its first successful database write promotes it to the mapped format. Physical promotion does not change the app’s schema version, logical page count or grants.
+
+### Format 4 storage reference
+
+The NVS namespace is `app_store` and the key is `s0` through `s7`. All offsets below are bytes from the start of the slot record. The mapped record is 340 bytes. Its first 276 bytes share the legacy field positions. Select the interpretation of the length and cursor from byte 274.
+
+| Offset | Bytes | Contents |
+| --- | ---: | --- |
+| 0 | 76 | Format 4, package bank, grants, app ID, package digest, package length and private state word |
+| 76 | 164 | SQL1, SQL2 or SQL3 descriptor |
+| 240 | 32 | SHA-256 of the entire SQLite file in logical block order |
+| 272 | 2 | Unsigned little-endian length. For selectors 3 and 4 this is 1–64 blocks. For selectors 1 and 2 this is the file size in bytes, a positive multiple of 1,024 up to 16,384. |
+| 274 | 1 | Database selector, independent of the package bank |
+| 275 | 1 | One past the last allocated physical block, 1–96. Legacy records require zero. |
+| 276 | 64 | Physical block indices in logical file order. Zero unused entries. Absent in 276-byte legacy records. |
+
+For slot `s` and selector `b` in 3–4, the zone starts at `0x260000 + s * 0x30000 + (b - 3) * 0x18000`. Logical block `i` starts at that address plus `map[i] * 1024`. Every live index must be unique and strictly below the cursor. Block zero is valid. Only the logical block count determines which map entries are live. Reject inconsistent lengths, invalid selectors, out-of-range or duplicate live entries, nonzero unused entries and digest mismatches.
+
+### Checkpoint and recovery
+
+Core compares the selected rows with their saved values. It inserts, replaces or deletes only changed rows across the tables in one transaction. The [storage driver](https://github.com/tasc-run/core/blob/main/firmware/main/app_store.c) compares each SQLite block offered for writing with the saved block. It appends changed blocks to erased positions, verifies them by readback and retains the old map entries for unchanged blocks. A single row change may also change the SQLite header or other B-tree blocks.
+
+When the active zone fills, the driver switches to the other zone and copies the live blocks needed to reconstruct the complete file there. Rotation and the initial promotion from a legacy bank are the only cases that require copying unchanged blocks. An interrupted write can leave occupied positions beyond the last committed cursor. A retry skips those positions.
+
+Core hashes the reconstructed file and publishes the new map by committing the NVS record. The committed map remains authoritative until then. After confirming the new record by readback, the driver can erase the previous zone or retire the legacy banks. Reboot after an uncertain commit before allowing further edits.
+
+The `SQLITE` status line includes `programmed` and `erased` in bytes and `rotations` in zone switches. These counters accumulate across all app databases since boot. They exclude NVS and package writes. Compare deltas within a single boot. They describe driver activity in the database partitions and cannot establish physical flash lifetime.
 
 ### Typed query import
 
@@ -76,16 +109,17 @@ Calculator keeps ten operations in `history` and adds `stats.completed` at versi
 
 - Install and update start read-only. **Enable saving** imports compatible legacy bytes and creates the first image. An existing database requires an exact schema match or a compatible additive migration. Read-only inspection leaves the committed image intact.
 - Core selects storage by installed app slot and validates the package identity. It checks the reference and digest on restore. A failed stage leaves the previous committed image authoritative. An uncertain commit requires a reboot to resolve the selected bank.
-- A successful removal retires both banks. Reinstalling an ID starts empty. Logical isolation assumes trusted local packages and a trusted monitor. Flash and backups are unencrypted. Removal offers no forensic erasure guarantee.
+- A successful removal retires both legacy banks and both mapped zones. Reinstalling an ID starts empty. Logical isolation assumes trusted local packages and a trusted monitor. Flash and backups are unencrypted. Removal offers no forensic erasure guarantee.
 - The package header is unchanged. Earlier firmware can ignore an optional export but cannot link an unsupported query or page import. The browser uses its own per-origin storage, and SDK preview data is temporary. Neither validates firmware persistence.
 
 ## Verification
 
 The [Ledger fixture](https://github.com/tasc-run/core/tree/main/examples/ledger) declares eight pages of 32 entries, each with two i32 fields and one i64 field. The first eight descriptor bytes in hexadecimal are `53 51 4c 33 01 01 08 00`. After filling the eighth page (index 7), local positions 0 and 31 occupy SQLite keys 224 and 255. Filtering for positive sequence numbers with match offsets 0 and 31 returns 1 and 32 through the raw import. Check that editing one entry leaves the others intact, that restart selects page zero, and that reselecting page 7 restores the edit after a Rust-to-Go package update. From Core run `node --test sdk/sqlite.test.ts examples/ledger/ledger.test.ts` to check the bindings and guest behavior.
 
-From Workspace, use compatible frozen builds for both local QEMU checks.
+From Workspace, use compatible frozen builds for the local QEMU checks.
 
 - Run `pnpm firmware:pages` for Ledger on Rust and TinyGo Core. Verify page selection and persistence after switching guests and rebooting.
+- Run `pnpm firmware:capacity` for the [64-page fixture](https://github.com/tasc-run/core/tree/main/examples/ledger/capacity). The descriptor begins with `53 51 4c 33 01 01 40 00`. Fill 2,048 entries, update the guest from Rust to Go and edit the first entry on page 33 repeatedly to force rotation. Check the first, middle and last pages after reboot. The [capacity test](https://github.com/tasc-run/core/blob/main/tools/emulator/capacity.mjs) reconstructs the file from NVS and flash, checks every row and runs an independent integrity check. Compare programmed bytes against the cost of a full snapshot on each edit. Verify that navigation and queries leave the database partitions and write counters unchanged.
 - Run `pnpm firmware:sqlite` for Calculator. Set `TASC_DB_STRESS=1` to exercise 100 saves per guest and Core. The [firmware test](https://github.com/tasc-run/core/blob/main/tools/emulator/sqlite.mjs) opens the saved databases independently, checks exact rows and integrity, and exercises migration, incompatible updates, isolation, slot reuse and reboot.
 
 See [measurements and remaining hardware work](https://github.com/tasc-run/core/blob/main/docs/sqlite.md).
