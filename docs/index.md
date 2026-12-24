@@ -10,4 +10,4 @@ With Node.js 22.23.4 or newer, run `node --test` from this repository. The tests
 
 Change the RFC and [test vectors](../cartridges/vectors.json) together. See the [RFC process](../rfcs/README.md) and [host-first decision](../decisions/0001-host-first.md).
 
-The [selectable Core decision](../decisions/0002-selectable-core.md) describes the shared driver interface, storage compatibility and tests for Rust and TinyGo in QEMU.
+The [selectable Core decision](../decisions/0002-selectable-core.md) describes the shared driver interface, storage compatibility and tests for Rust and TinyGo in QEMU. The [Notes experiment](../decisions/0003-bundled-notes.md) defines how both cores execute bundled Rust and Go WebAssembly apps.

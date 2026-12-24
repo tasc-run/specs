@@ -8,7 +8,7 @@ Rust is the reference implementation. TinyGo is experimental. Build one implemen
 
 Both implementations own boot state, command dispatch, navigation, input validation, note edits and the decision to accept or reject a write. C owns the ESP-IDF integration, UART framing, pixel drawing and flash operations. The linked implementation returns its own identity. The build, boot report and monitor must agree.
 
-An app's source language is independent of this choice. Rust and Go WebAssembly examples currently execute on Node.js and access the emulated firmware over UART. On-device WebAssembly remains a separate decision.
+An app's source language is independent of this choice. The [bundled WebAssembly decision](0003-bundled-notes.md) defines how the firmware runs Rust and Go Notes modules on both cores.
 
 ## Compatibility
 
