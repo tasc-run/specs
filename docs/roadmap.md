@@ -11,7 +11,8 @@ Today, the [browser prototype](https://sim.tasc.run/) switches between Essential
 ## What you can verify
 
 - **Browser** — [Run the Rust or TinyGo Core as WebAssembly](https://sim.tasc.run/core/). Try the [keyboard and touch paths](interaction.md) and save a 512-byte note across Core restarts. Cartridge mode and Core mode keep their notes separately.
-- **Local firmware experiment** — [Run QEMU](https://lab.tasc.run/). Both [Core implementations](../decisions/0002-selectable-core.md) run [Rust and Go Notes apps](../decisions/0003-bundled-notes.md). The [App Manager](../decisions/0004-local-app-manager.md) installs, updates and removes trusted local [`.tasc` packages](../rfcs/0002-app-package.md) on emulated flash. Hosting QEMU remains subject to performance and cost review.
+- **Local firmware experiment** — [Run QEMU](https://lab.tasc.run/). Both [Core implementations](../decisions/0002-selectable-core.md) run [Rust and Go Notes apps](../decisions/0003-bundled-notes.md). The [App Manager](../decisions/0004-local-app-manager.md) installs, updates and removes trusted local [`.tasc` packages](../rfcs/0002-app-package.md) on emulated flash. QEMU stays local.
+- **Native Notes experiment** — [Try System Core](https://sim.tasc.run/core/) and press **N**. Both cores share the firmware renderer and four [Tasc Terminal sizes](https://github.com/tasc-run/core/tree/main/firmware/fonts) with the browser. Run `pnpm firmware:ui` in Workspace to compare complete frames.
 - **Blocked on hardware** — [Core #1](https://github.com/tasc-run/core/issues/1) needs a physical T-Deck Pro. Record the board revision and original firmware before measuring input, display, memory, power and radios. Keep emulator builds off the board.
 - **Open for review** — [Decide how missing apps are handled](https://github.com/tasc-run/specs/issues/1) and [reject stale companion previews](https://github.com/tasc-run/link/issues/1). These decisions affect safe offline use.
 
@@ -20,8 +21,8 @@ Today, the [browser prototype](https://sim.tasc.run/) switches between Essential
 | Stage | Status and next evidence |
 | --- | --- |
 | M0 · Bootstrap | Open. Public repositories, governance, design assets, CI for Core and Web, and repeatable pnpm checks exist. Verify the proposed Nx orchestration and contributor automation against clean, independent checkouts before relying on them. |
-| M1 · Runtime | Experimental. Define a versioned board capability profile, input and display contracts, ABI and memory limits. Compare a native rendering test with the simulator and repeat it on hardware. |
-| M2 · Tasc UI | Partial browser prototype. Compile a small TSX counter to WebAssembly, route input through a shared focus model and render through a native interface. Check keyboard, touch and e-paper redraws. Document supported primitives and provide a component catalog. |
+| M1 · Runtime | Experimental. Define a versioned board capability profile, input and display contracts, ABI and memory limits. Native Notes frames match the simulator in QEMU. Repeat the test on hardware. |
+| M2 · Tasc UI | Native Notes screen in the Core simulator and local QEMU. Compile a small TSX counter to WebAssembly, route input through a shared focus model and render through a native interface. Check keyboard, touch and e-paper redraws. Document supported primitives and provide a component catalog. |
 | M3 · Applications | Experimental. Validate signed packages, isolation, recovery, permission changes and installation on removable storage. Prove a safe return to the launcher when media or an app is missing. |
 | M4 · Everyday computing | Planned. Build Today, contextual profiles, widgets and Ambient Display. Make Daily Review readable offline and separate recorded facts, open tasks and optional suggestions. |
 | M5 · Connectivity | Fixture previews only. Test iOS pairing, small BLE commands, larger Wi-Fi transfers, offline conflict handling and an optional self-hosted Gateway. Keep AI and MCP access opt-in. |
