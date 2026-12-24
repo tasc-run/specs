@@ -1,6 +1,6 @@
 # 0002 · App packages and permissions
 
-**Draft** · Trusted Notes and Timer packages run on two cores in local QEMU. The browser also runs the two pinned Timer examples. Public review and hardware validation remain open.
+**Draft** · Trusted Notes, Timer and Calculator packages run on two cores in local QEMU. The browser also runs pinned Timer and Calculator releases. Public review and hardware validation remain open.
 
 ## Motivation
 
@@ -24,7 +24,7 @@ A v1 packer takes one WebAssembly module and a UTF-8 JSON object with exactly th
 
 The ID follows the [cartridge identifier rule](0001-cartridge-manifest.md#decoded-json-rules). It starts with a lowercase ASCII letter and contains 1–32 bytes of lowercase letters, digits or single internal hyphens. Revision is an integer from 1 through 4294967295. Both ABIs require read access and optionally request write access. Permissions are unique and unordered. Reject permissions from another ABI.
 
-An [event app](../decisions/0006-event-apps.md) can keep one private state word. This Timer manifest declares the additional service that delivers elapsed seconds.
+An [event app](../decisions/0006-event-apps.md) can keep one private state word and optionally 512 bytes of private data. This Timer manifest declares the additional service that delivers elapsed seconds.
 
 ```json
 {
@@ -86,6 +86,8 @@ Reject nonzero padding, inconsistent lengths, extra bytes and mismatched digests
 
 Legacy `tasc.app.v0` accepts only ABI 1. It keeps the first five JSON fields, format byte 0 and its original 48-byte header. The module starts at offset 48, followed immediately by the digest of that header and module. The maximum is 65,616 bytes. Treat these packages as requiring display and storage with no optional bits. They cannot import `tasc.feature`. Never rewrite an existing digest or transfer a grant between formats.
 
+For ABI 2, the optional Wasm export `tasc_ui() -> i32` selects the [TUI1 button grid](../decisions/0006-event-apps.md#button-grid-view). Its layout is part of the module and covered by the same digest. The package header is unchanged. A runtime must support this extension to render [Calculator](https://github.com/tasc-run/core/tree/main/examples/calculator). Guests without this export retain countdown semantics. Grid guests may also export [private data and clipboard buffers](../decisions/0006-event-apps.md#private-data-and-clipboard) via `tasc_data` and `tasc_clipboard`. Only the private record can be persisted.
+
 ## Device policy
 
 A matching digest alone cannot establish publisher identity. Bundled releases use approved ID and digest pairs in the firmware build. A local owner can also authorize one specific ID and digest through the [App Manager](../decisions/0004-local-app-manager.md). The loader must verify the package against the expected identity and digest before passing the module to the interpreter. Rejecting a replacement must preserve the previous instance and saved data.
@@ -94,7 +96,7 @@ A matching digest alone cannot establish publisher identity. Bundled releases us
 
 - Inspect the file without running it. Show its ID, revision, byte count, requested permissions, required and optional features, availability and digest. Require explicit approval before starting a transfer. Bind approval to the inspected bytes and the current device state.
 - Install only an absent ID. Update only an existing ID with the same ABI and a strictly higher revision. An installed package can replace a bundled release. A filename change has no effect on identity or ordering.
-- Verify the staged bytes before committing the change. A Notes candidate must load the same saved note. An event candidate must restore a valid paused view from the saved private word. Every new installation and update starts read-only, even for an ID previously granted write access.
+- Verify the staged bytes before committing the change. A Notes candidate must load the same saved note. An event candidate must restore a paused countdown or a valid grid and text fields using the saved word and any private data. Every new installation and update starts read-only, even for an ID previously granted write access.
 - Removing an app releases its slot and discards its grant and any private event state. Removal survives reboot, including for built-in IDs. Keep the shared note even if no app remains. A subsequent fresh install can use any valid revision. This rule does not provide permanent rollback protection.
 
 ### Grants
@@ -105,7 +107,7 @@ For approved packages, intersect the requested permissions with the device grant
 | --- | --- | --- |
 | Read | Read or read and write | Read only. Refuse an attempt to enable writes. |
 | Read and write | Read | Refuse edits to the shared note. An event guest can change its in-memory state but cannot persist it. |
-| Read and write | Read and write | Notes may change the shared note. An event app may persist only its own state word. |
+| Read and write | Read and write | Notes may change the shared note. An event app may persist only its own state word and optional 512-byte buffer. |
 | Any | No read grant | Refuse activation. |
 
 All running Notes apps see the same note. A user who restricts one app can still edit the note in another authorized app. The local console is a trusted control surface. Restricting the app does not protect data from someone with direct access to that console or the unencrypted device image. Keep note data, user choices and credentials out of packages.
@@ -114,4 +116,4 @@ All running Notes apps see the same note. A user who restricts one app can still
 
 The fixed header permits bounded parsing on the device. An archive with multiple files could carry fonts and icons, but would need separate extraction, path and resource rules. New ABIs, publisher signatures, distribution and user-directed rollback need further decisions. There is no third-party sandbox or guarantee of compatibility with future revisions.
 
-Use Core's `node --test test/package.test.ts test/timer-package.test.ts` to check binary layout, digest coverage, malformed inputs, package approval and cross-language event transitions. From Workspace run `pnpm app:bundle`, inspect both Notes outputs and run `pnpm firmware:test`. The two cores must agree on access, rejected operations, private state, note contents and persistence after an app change, reset or cold boot. Test a read-only request separately from a user revocation.
+Use Core's `node --test test/package.test.ts test/timer-package.test.ts` to check binary layout, digest coverage, malformed inputs, package approval and cross-language event transitions. From Workspace run `pnpm app:bundle`, inspect both Notes outputs and run `pnpm firmware:test`. The two cores must agree on access, rejected operations, private state, note contents and persistence after an app change, reset or cold boot. Test a read-only request separately from a user revocation. Run `pnpm firmware:widgets` on compatible prebuilt images to check Calculator across both cores, including malformed updates that must leave the working release usable.
