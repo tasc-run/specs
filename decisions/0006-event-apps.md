@@ -14,7 +14,7 @@ The first component is a countdown. The [SDK examples](https://github.com/tasc-r
 
 ### Calls and rendering
 
-Every guest exports `memory`, `tasc_event` and `tasc_view`. The optional `tasc_ui` export selects the button grid described below. All parameters and results are Wasm i32 interpreted as unsigned values. Call `_initialize() -> ()` once first if exported. The sole optional import is `tasc.feature(i32) -> i32`. Reject Notes imports, WASI and imported memory.
+Every guest exports `memory`, `tasc_event` and `tasc_view`. The optional `tasc_ui` export selects the button grid described below. Event and view parameters and results are Wasm i32 interpreted as unsigned values. Call `_initialize() -> ()` once first if exported. Guests can import `tasc.feature(i32) -> i32`. A grid guest with a compatible SQLite descriptor can also import [typed queries](0007-private-sqlite.md#typed-query-import) or [page selection](0007-private-sqlite.md#page-selection-import). Reject Notes imports, WASI and imported memory.
 
 For a countdown without `tasc_ui`:
 
@@ -56,7 +56,7 @@ Read `tasc_view(next, 3)` for the value and `tasc_view(next, 4)` for the caption
 
 A TUI1 guest may export either or both of the following functions. Resolve their stable offsets in the guest’s fixed memory page before restore. Reject an out-of-bounds buffer or an overlap between the two regions. The optional buffers do not change the 144-byte layout. Firmware requires that layout to remain unchanged across actions.
 
-- `tasc_data() -> i32` identifies 512 private bytes in addition to the state word. Restore saved bytes or zeros before event 0. The host treats bytes as opaque. An update must understand the saved encoding.
+- `tasc_data() -> i32` identifies 512 private bytes in addition to the state word. Restore saved bytes or zeros before event 0. Without a database descriptor, the host treats these bytes as opaque. With SQL3, restore page zero and reuse the same window for every logical page. An update must understand the saved encoding.
 - `tasc_clipboard() -> i32` identifies a separate 32-byte transfer buffer. Start it empty. Use 1–31 printable ASCII bytes with trailing zero padding. Transfer text on explicit copy and paste actions only. Clear the transfer buffer afterwards. The volatile device clipboard is excluded from status and saved records.
 
 The following events take zero as the value argument. Events 8–11 require the private buffer. Events 12–13 require the clipboard buffer.
@@ -78,7 +78,7 @@ The host mediates persistence of the private 32-bit word and any private bytes. 
 
 When writes are allowed, checkpoint changes on user actions, suspension and completion. Skip intermediate running ticks to limit flash writes. A sudden loss of power can lose time since the last checkpoint. A restarted Timer always resumes paused. A failed commit or unconfirmed readback must block further writes until recovery.
 
-Firmware keeps the word and optional 512-byte buffer in the event app’s slot record alongside its ID, package digest and grant. With [SQL1 or SQL2](0007-private-sqlite.md), a reference to a private SQLite image replaces the saved buffer. The [App Manager](0004-local-app-manager.md) stages and validates an update against the **saved** state. Keep the ID and ABI, increase the revision and start the replacement read-only. The replacement must understand the previous encoding. Choose **Enable saving** in the monitor after each install or update to commit new changes. Reboot and relaunch restore the last saved record. Removing the app discards its private record. The separate shared note survives. There is no secure erase guarantee.
+Firmware keeps the word and optional 512-byte buffer in the event app’s slot record alongside its ID, package digest and grant. With [SQL1, SQL2 or SQL3](0007-private-sqlite.md), a reference to a private SQLite image replaces the saved buffer. The [App Manager](0004-local-app-manager.md) stages and validates an update against the **saved** state. Keep the ID and ABI, increase the revision and start the replacement read-only. The replacement must understand the previous encoding. Choose **Enable saving** in the monitor after each install or update to commit new changes. Reboot and relaunch restore the last saved record. Removing the app discards its private record. The separate shared note survives. There is no secure erase guarantee.
 
 ### Portability and trust
 

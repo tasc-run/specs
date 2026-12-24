@@ -24,7 +24,7 @@ A v1 packer takes one WebAssembly module and a UTF-8 JSON object with exactly th
 
 The ID follows the [cartridge identifier rule](0001-cartridge-manifest.md#decoded-json-rules). It starts with a lowercase ASCII letter and contains 1–32 bytes of lowercase letters, digits or single internal hyphens. Revision is an integer from 1 through 4294967295. Both ABIs require read access and optionally request write access. Permissions are unique and unordered. Reject permissions from another ABI.
 
-An [event app](../decisions/0006-event-apps.md) can keep one private state word and optionally 512 bytes of private data. This Timer manifest declares the additional service that delivers elapsed seconds.
+An [event app](../decisions/0006-event-apps.md) can keep one private state word and an optional 512-byte window into private data. This Timer manifest declares the additional service that delivers elapsed seconds.
 
 ```json
 {
@@ -61,7 +61,7 @@ Both arrays are mandatory in v1. A known feature name may occur only once across
 
 Use the [device profile decision](../decisions/0005-device-capabilities.md) to compute the enabled mask. Reject unknown bits, overlapping masks or a missing ABI requirement. Before installation, update and launch, reject a package if any required bit is disabled. A missing optional bit must allow activation. Repeat the check on boot. Keep incompatible installed apps in the catalog.
 
-Either ABI in a v1 package may import `tasc.feature` with signature `(i32) -> i32`. It is the only allowed event app import. Notes also requires `tasc.note_read` and `tasc.note_write`. Pass a mask containing exactly one bit. Return 1 when the package declared that bit in either array and the service is currently enabled. Return 0 for all other inputs. For example, a guest declaring optional GNSS can call `feature(1 << 8)` and skip location controls on a zero result. This query grants no access to data or peripherals.
+Either ABI in a v1 package may import `tasc.feature` with signature `(i32) -> i32`. Grid apps may also import the SQLite functions defined below. Notes also requires `tasc.note_read` and `tasc.note_write`. Pass a mask containing exactly one bit. Return 1 when the package declared that bit in either array and the service is currently enabled. Return 0 for all other inputs. For example, a guest declaring optional GNSS can call `feature(1 << 8)` and skip location controls on a zero result. This query grants no access to data or peripherals.
 
 ## Binary layout
 
@@ -86,7 +86,7 @@ Reject nonzero padding, inconsistent lengths, extra bytes and mismatched digests
 
 Legacy `tasc.app.v0` accepts only ABI 1. It keeps the first five JSON fields, format byte 0 and its original 48-byte header. The module starts at offset 48, followed immediately by the digest of that header and module. The maximum is 65,616 bytes. Treat these packages as requiring display and storage with no optional bits. They cannot import `tasc.feature`. Never rewrite an existing digest or transfer a grant between formats.
 
-For ABI 2, the optional Wasm export `tasc_ui() -> i32` selects the [TUI1 button grid](../decisions/0006-event-apps.md#button-grid-view). Its layout is part of the module and covered by the same digest. The package header is unchanged. A runtime must support this extension to render [Calculator](https://github.com/tasc-run/core/tree/main/examples/calculator). Guests without this export retain countdown semantics. Grid guests may also export [private data and clipboard buffers](../decisions/0006-event-apps.md#private-data-and-clipboard) via `tasc_data` and `tasc_clipboard`. Only the private record can be persisted. A grid guest with `tasc_data` may also export `tasc_sqlite() -> i32` to describe [private SQLite tables](../decisions/0007-private-sqlite.md). SQL2 guests can import [typed queries](../decisions/0007-private-sqlite.md#typed-query-import). The import requires version 1 packages and a compatible runtime. This extension leaves the header unchanged. Verify host support separately because older hosts can ignore this export.
+For ABI 2, the optional Wasm export `tasc_ui() -> i32` selects the [TUI1 button grid](../decisions/0006-event-apps.md#button-grid-view). Its layout is part of the module and covered by the same digest. The package header is unchanged. A runtime must support this extension to render [Calculator](https://github.com/tasc-run/core/tree/main/examples/calculator). Guests without this export retain countdown semantics. Grid guests may also export [private data and clipboard buffers](../decisions/0006-event-apps.md#private-data-and-clipboard) via `tasc_data` and `tasc_clipboard`. Only the private record can be persisted. A grid guest with `tasc_data` may also export `tasc_sqlite() -> i32` to describe [private SQLite tables](../decisions/0007-private-sqlite.md). SQL2 and SQL3 guests may import [`tasc.query`](../decisions/0007-private-sqlite.md#typed-query-import). Only SQL3 may import [`tasc.page`](../decisions/0007-private-sqlite.md#page-selection-import). The two imports are independent. Require a compatible descriptor, grid and data window for either. Verify host support separately because older hosts can ignore an optional export.
 
 ## Device policy
 
@@ -107,7 +107,7 @@ For approved packages, intersect the requested permissions with the device grant
 | --- | --- | --- |
 | Read | Read or read and write | Read only. Refuse an attempt to enable writes. |
 | Read and write | Read | Refuse edits to the shared note. An event guest can change its in-memory state but cannot persist it. |
-| Read and write | Read and write | Notes may change the shared note. An event app may persist only its own state word and optional 512-byte buffer. |
+| Read and write | Read and write | Notes may change the shared note. An event app may persist only its own state word and its private buffer or SQLite database. |
 | Any | No read grant | Refuse activation. |
 
 All running Notes apps see the same note. A user who restricts one app can still edit the note in another authorized app. The local console is a trusted control surface. Restricting the app does not protect data from someone with direct access to that console or the unencrypted device image. Keep note data, user choices and credentials out of packages.
