@@ -1,15 +1,31 @@
 # Roadmap
 
-Early development — establishing the foundations.
+**Early development — establishing the foundations.** Follow the [public project](https://github.com/orgs/tasc-run/projects/1) for active issues. The milestones below describe scope and evidence, without delivery dates. A working experiment in a later milestone does not close an earlier one.
 
-| Stage | Evidence needed |
+## One device, many identities
+
+Start with a pocket computer that works on its own. Imagine using a quiet desk layout for today's agenda, switching to a trail layout with a route and offline maps, then opening a short review in the evening. A cartridge could supply a launcher, apps, widgets, themes and offline content. A profile could change the layout without changing the card. The owner should be able to recover the device without any card or network.
+
+Today, the [browser prototype](https://sim.tasc.run/) switches between Essential and Focus and keeps one local note. The [draft manifest](../rfcs/0001-cartridge-manifest.md) lists app IDs. The [public catalog](https://registry.tasc.run/) contains an example. Physical cartridges, automatic profile changes and the daily dashboard are planned.
+
+## What you can verify
+
+- **Browser** — [Run the Rust or TinyGo Core as WebAssembly](https://sim.tasc.run/core/). Try the [keyboard and touch paths](interaction.md) and save a 512-byte note across Core restarts. Cartridge mode and Core mode keep their notes separately.
+- **Local firmware experiment** — [Run QEMU](https://lab.tasc.run/). Both [Core implementations](../decisions/0002-selectable-core.md) run [Rust and Go Notes apps](../decisions/0003-bundled-notes.md). The [App Manager](../decisions/0004-local-app-manager.md) installs, updates and removes trusted local [`.tasc` packages](../rfcs/0002-app-package.md) on emulated flash. Hosting QEMU remains subject to performance and cost review.
+- **Blocked on hardware** — [Core #1](https://github.com/tasc-run/core/issues/1) needs a physical T-Deck Pro. Record the board revision and original firmware before measuring input, display, memory, power and radios. Keep emulator builds off the board.
+- **Open for review** — [Decide how missing apps are handled](https://github.com/tasc-run/specs/issues/1) and [reject stale companion previews](https://github.com/tasc-run/link/issues/1). These decisions affect safe offline use.
+
+## Milestones
+
+| Stage | Status and next evidence |
 | --- | --- |
-| M0 · Foundations | Public contribution and security processes, linked repositories and repeatable local checks. The draft cartridge examples must agree across Specs, Core and Registry. |
-| Available · Browser | Try [Notes, Clock and Timer](https://sim.tasc.run/) and the [Rust and TinyGo Core builds](https://sim.tasc.run/core/). Local browser storage is independent of the QEMU device. Inspect the [catalog](https://registry.tasc.run/) and [guide](https://docs.tasc.run/). |
-| Next · Host experiments | Review the cartridge model in public. Define compatibility, capability boundaries and missing-application handling before connecting cartridges to the installer. |
-| Hardware validation required | Record board revision, toolchain, power conditions, boot logs, memory measurements and input/display checks on a LILYGO T-Deck Pro. |
-| Experimental · Firmware | Run [WebAssembly Notes modules](../decisions/0003-bundled-notes.md) on both cores in QEMU. Check [local installation, updates and removal](../decisions/0004-local-app-manager.md), [permissions](../rfcs/0002-app-package.md), storage and display compatibility across restarts. |
-| Next · Validation | [Capture the first board baseline](https://github.com/tasc-run/core/issues/1), [review missing app handling](https://github.com/tasc-run/specs/issues/1) and [reject stale companion previews](https://github.com/tasc-run/link/issues/1). Keep [QEMU local](https://lab.tasc.run/) pending measurements and a hosting budget. |
-| Planned · Platform | Explore native services, publisher authentication, app isolation, TSX compilation, UI and SDK, companion integration and an optional personal gateway. |
+| M0 · Bootstrap | Open. Public repositories, governance, design assets, CI for Core and Web, and repeatable pnpm checks exist. Verify the proposed Nx orchestration and contributor automation against clean, independent checkouts before relying on them. |
+| M1 · Runtime | Experimental. Define a versioned board capability profile, input and display contracts, ABI and memory limits. Compare a native rendering test with the simulator and repeat it on hardware. |
+| M2 · Tasc UI | Partial browser prototype. Compile a small TSX counter to WebAssembly, route input through a shared focus model and render through a native interface. Check keyboard, touch and e-paper redraws. Document supported primitives and provide a component catalog. |
+| M3 · Applications | Experimental. Validate signed packages, isolation, recovery, permission changes and installation on removable storage. Prove a safe return to the launcher when media or an app is missing. |
+| M4 · Everyday computing | Planned. Build Today, contextual profiles, widgets and Ambient Display. Make Daily Review readable offline and separate recorded facts, open tasks and optional suggestions. |
+| M5 · Connectivity | Fixture previews only. Test iOS pairing, small BLE commands, larger Wi-Fi transfers, offline conflict handling and an optional self-hosted Gateway. Keep AI and MCP access opt-in. |
+| M6 · Outdoor and audio | Planned. Verify offline map viewing, GNSS logging and GPX export independently of routing. Expose audio through a system service for external players. |
+| M7 · Extensibility | Planned. Validate third-party registries, SDK compatibility, mesh radios, accessories and another board. Apps should request capabilities and handle missing hardware. |
 
-These stages describe intended outcomes. No device or application compatibility is claimed. Track concrete work in [open issues across Tasc](https://github.com/issues?q=is%3Aissue%20is%3Aopen%20org%3Atasc-run). Propose design changes through [RFCs](../rfcs/README.md).
+Propose changes through [public RFCs](../rfcs/README.md). File an issue when there is a specific decision, defect or reproducible test to track.
