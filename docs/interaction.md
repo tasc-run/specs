@@ -9,6 +9,8 @@ The [cartridge prototype](https://sim.tasc.run/) and [WebAssembly Core](https://
 | Intent | Touch | Simulated keyboard |
 | --- | --- | --- |
 | Open Notes from Home | Tap Notes | N |
+| Open Settings in System Core | Tap Settings below Notes | From the first row press Alt then E, then Enter |
+| Change text size or theme | Tap a row’s left or right arrow | Move with Alt then E or X and press Enter to cycle |
 | Move through a menu | Tap the desired item to open it | Alt then E (2) moves up, Alt then X (8) moves down |
 | Open the focused item | Tap the item | Enter |
 | Go back | Top-left arrow | Alt then Backspace |
@@ -28,9 +30,11 @@ Use Notes to compare a browser, a QEMU run and a physical board. Keep the result
 
 ## System typography and navigation
 
-[System Core](https://sim.tasc.run/core/) and the two local QEMU builds share the [native renderer for Home, Status, About and Notes](https://github.com/tasc-run/core/blob/main/firmware/main/ui.c). The browser runs the renderer as WebAssembly. The text editor supplies input and selection. The separate cartridge prototype uses the same face and reading sizes with HTML controls. Its TrueType rasterization can differ from the 1-bit display.
+[System Core](https://sim.tasc.run/core/) and the two local QEMU builds share the [native renderer for Home, Status, About, Notes and Settings](https://github.com/tasc-run/core/blob/main/firmware/main/ui.c). The browser runs the renderer as WebAssembly. The text editor supplies input and selection. The separate cartridge prototype uses the same face and reading sizes with HTML controls. Its TrueType rasterization can differ from the 1-bit display.
 
-Set **System text** to 12, 14, 15 or 17 px. Use the body size for menu rows, values and actions. Use one step up for headings and keep captions at least 12 px. In each size, tap each Home row and check that Back restores the same selection. Test the same sequence with the keyboard. Repeat after changing Core and restarting. The two browser modes share their local reading preference. The local QEMU monitor keeps a separate preference and reapplies it at boot.
+Open **Home → Settings**. Set **Text size** to 12, 14, 15 or 17 px. Use the body size for menu rows, values and actions. Use one step up for headings and keep captions at least 12 px. In each size, tap each Home row and check that Back restores the same selection. Test the same sequence with the keyboard. Repeat after changing Core and restarting. The two browser modes share their local text size.
+
+In Settings, **Theme** cycles through System, Light and Dark. Check that System follows host appearance and the two explicit choices stay fixed when the host changes. With a fresh profile expect 15 px and System. Changes take effect immediately. Back and Home both restore focus to Settings. Browser Core and firmware each persist their own choices. Verify the firmware settings on the same virtual flash with a different Core and confirm the saved note survives. If a preference write fails, keep the current display usable and show **Not saved**.
 
 Use matching inputs when checking pixels. On Status and About, the browser identifies WebAssembly and browser storage, while firmware supplies memory, build and target information. The shared test runs the WebAssembly renderer with those same firmware values.
 
