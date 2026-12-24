@@ -1,0 +1,36 @@
+# 0007 · Private SQLite tables
+
+**Experimental** · Rust and TinyGo firmware in local QEMU
+
+## Context
+
+Calculator needs a history that survives app updates and a change of Core. Each release must see the same rows while another installation with a different app ID must start empty. A WebAssembly guest has one 64 KiB memory page. Loading a separate database engine into each guest would compete with its code and working data.
+
+## Decision
+
+Core owns SQLite. An [event app](0006-event-apps.md) can opt into one private database with one typed table. The [SDK](https://github.com/tasc-run/core/tree/main/sdk#private-sqlite-table) compiles `sqlite.json` into a descriptor and Rust or Go row helpers. The guest supplies values through its existing 512-byte `tasc_data` window. It cannot supply SQL, another app ID, a file path or a database handle.
+
+The optional export `tasc_sqlite() -> i32` points to a 164-byte descriptor in guest memory. It requires both `tasc_ui` and `tasc_data`. Firmware validates and copies the descriptor before the first event.
+
+| Offset | Bytes | Contents |
+| --- | ---: | --- |
+| 0 | 4 | ASCII `SQL1` |
+| 4 | 1 | Column count, 1–8 |
+| 5 | 1 | Row capacity, 1–64 |
+| 6 | 2 | Zero |
+| 8 | 16 | Table name |
+| 24 | 136 | Eight 17-byte entries, each a 16-byte column name and one type tag. Zero unused entries. |
+| 160 | 4 | Zero |
+
+Names match `[a-z][a-z0-9_]{0,14}` followed by zero padding. Reserve the `sqlite_` prefix and the implicit primary key `position`. Column names must be distinct. Tags 1, 2 and 3 encode u8, i32 and i64. Pack fields little-endian in declaration order. The total capacity times row width must fit in 512 bytes. Keep unused tail bytes zero. Each all-zero row represents an absent position. Include a presence field if zero is a meaningful record.
+
+## Lifetime and failure cases
+
+- Install and update start read-only. **Enable saving** imports compatible legacy bytes and creates the first image. An existing database requires an exact schema match. There is no automatic conversion between schemas.
+- Core selects storage by installed app slot and validates the package identity. It checks the reference and digest on restore. A failed stage leaves the previous committed image authoritative. An uncertain commit requires a reboot to resolve the selected bank.
+- A successful removal retires both banks. Reinstalling an ID starts empty. Logical isolation assumes trusted local packages and a trusted monitor. Flash and backups are unencrypted. Removal offers no forensic erasure guarantee.
+- The package header is unchanged. Earlier firmware can ignore the new export. The browser uses its own per-origin storage, and SDK preview data is temporary. Neither validates firmware persistence.
+
+## Verification
+
+Run `pnpm firmware:sqlite` from Workspace on compatible frozen builds. The [firmware test](https://github.com/tasc-run/core/blob/main/tools/emulator/sqlite.mjs) opens the saved databases independently, checks exact rows and integrity, and exercises migration, incompatible updates, isolation, slot reuse and reboot. See [measurements and remaining hardware work](https://github.com/tasc-run/core/blob/main/docs/sqlite.md).
