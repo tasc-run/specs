@@ -16,4 +16,6 @@ The [selectable Core decision](../decisions/0002-selectable-core.md) describes t
 
 The [device profile decision](../decisions/0005-device-capabilities.md) explains how Core resolves features from the board, driver readiness and policy. Apps can query declared features independently of their permissions.
 
-The [app package draft](../rfcs/0002-app-package.md) describes the binary `.tasc` format and per-app permissions. The [local App Manager](../decisions/0004-local-app-manager.md) handles trusted Notes releases on both cores in QEMU. The cartridge draft still handles symbolic IDs only.
+The [app package draft](../rfcs/0002-app-package.md) describes the binary `.tasc` format and per-app permissions. The [local App Manager](../decisions/0004-local-app-manager.md) handles trusted Notes and Timer releases on both cores in QEMU. The cartridge draft still handles symbolic IDs only.
+
+The [event app decision](../decisions/0006-event-apps.md) defines the first countdown view, per-app state and release-specific write grants. Compare the same [Rust and Go Timer packages](https://github.com/tasc-run/core/tree/main/experiments/timer-wasm) in [System Core](https://sim.tasc.run/core/) and local QEMU. The browser lab simulates device conditions. Physical timing, removable media and third-party isolation remain open.

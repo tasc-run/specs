@@ -23,9 +23,13 @@ Apps declare [required and optional features](../rfcs/0002-app-package.md#device
 
 ## Consequences
 
-The [Core simulator](https://sim.tasc.run/core/) and local QEMU provide a virtual panel, keyboard, touch and storage when available. The [Cartridges prototype](https://sim.tasc.run/) adds a browser clock and timer. It allows a temporary Notes draft in memory. The packaged Notes ABI requires persistent storage. The two environments keep their notes separate.
+The [Core simulator](https://sim.tasc.run/core/) and local QEMU provide a virtual panel, keyboard, touch, [timer service](0006-event-apps.md) and storage when available. The [Cartridges prototype](https://sim.tasc.run/) adds a browser clock. It allows a temporary Notes draft in memory. The packaged Notes ABI requires persistent storage. The two environments keep their notes separate.
 
-The simulated display remains 240 × 320 at one bit per pixel. The profile does not make arbitrary panel geometries renderable. GNSS, IMU, the battery gauge and radios remain unavailable. A physical implementation needs revision detection, initialization, failure handling and tests on the [reference device](https://github.com/tasc-run/core/issues/1). A new board can reuse the feature IDs and negotiation rule.
+The simulated display remains 240 × 320 at one bit per pixel. The profile does not make arbitrary panel geometries renderable. The browser Hardware lab can simulate GNSS readiness, battery states and a Wi-Fi link. The emulators have no physical sensor or radio access. A physical implementation needs revision detection, initialization, failure handling and tests on the [reference device](https://github.com/tasc-run/core/issues/1). A new board can reuse the feature IDs and negotiation rule.
+
+### Display capabilities
+
+Keep panel technology, input and rendering modes independent. An e-paper panel can have touch, grayscale or color. Declare the controller in the driver and query touch separately. The [T-Deck Pro](https://wiki.lilygo.cc/products/t-deck-series/t-deck-pro/#product-parameters) profile identifies the [GDEQ031T10](https://www.good-display.com/product/959.html) and CST328. Its portrait target reports `epaper`, `monochrome` and virtual `touch`. The current renderer exposes full frames at one bit per pixel. The panel lists four gray levels and partial refresh, but these paths are not active. The target does not support color. Leave physical refresh times unknown until measured.
 
 ## Verification
 
