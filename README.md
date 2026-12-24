@@ -10,7 +10,7 @@ Open specifications, protocol proposals, conformance examples and architecture d
 
 **Early development — establishing the foundations.**
 
-The first cartridge RFC is a draft. The examples and host checks are available for review.
+The [cartridge manifest](rfcs/0001-cartridge-manifest.md) and [app package format](rfcs/0002-app-package.md) are drafts. The first package experiment covers Notes permissions in QEMU.
 
 ## Development
 

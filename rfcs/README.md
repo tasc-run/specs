@@ -10,3 +10,4 @@ Merging a draft makes it available for review. Acceptance and implementation are
 ## Proposals
 
 - [0001 · Cartridge manifest](0001-cartridge-manifest.md) — draft
+- [0002 · App packages and permissions](0002-app-package.md) — draft
