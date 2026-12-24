@@ -10,7 +10,7 @@ Open specifications, protocol proposals, conformance examples and architecture d
 
 **Early development — establishing the foundations.**
 
-The [cartridge manifest](rfcs/0001-cartridge-manifest.md) and [app package format](rfcs/0002-app-package.md) are drafts. The first package experiment covers Notes permissions in QEMU.
+The [cartridge manifest](rfcs/0001-cartridge-manifest.md) and [app package format](rfcs/0002-app-package.md) are drafts. The [App Manager experiment](decisions/0004-local-app-manager.md) covers local installation, updates, removal and Notes permissions in QEMU.
 
 ## Development
 
