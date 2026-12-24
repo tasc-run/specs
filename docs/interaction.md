@@ -1,6 +1,6 @@
 # Device interaction study
 
-**Draft · browser and local QEMU evidence for Notes. Hardware validation pending.** A user should be able to complete a routine action from the device itself, even when the network, companion and development tools are unavailable. Aim for three interactions or fewer for frequent tasks such as opening Notes, returning to the launcher or changing profiles. Keep confirmation for data loss and permission changes.
+**Draft · browser and local QEMU evidence for the system screens. Hardware validation pending.** A user should be able to complete a routine action from the device itself, even when the network, companion and development tools are unavailable. Aim for three interactions or fewer for frequent tasks such as opening Notes, returning to the launcher or changing profiles. Keep confirmation for data loss and permission changes.
 
 ## Navigation
 
@@ -26,9 +26,13 @@ Use Notes to compare a browser, a QEMU run and a physical board. Keep the result
 4. Record input intent, resulting view, focus, changed pixels and refresh request. Compare Rust and TinyGo on the same input sequence. The hardware adapter should translate key positions to intents so applications stay portable.
 5. On a real board, measure missed or repeated presses, touch targets, refresh latency, ghosting and power. Compare typing, an idle clock and a static image. Use those observations to tune a visual e-paper mode in the simulator.
 
-## Notes in System Core
+## System typography and navigation
 
-[System Core](https://sim.tasc.run/core/) and the two local QEMU builds share the [native Notes renderer](https://github.com/tasc-run/core/blob/main/firmware/main/ui.c). The browser runs the renderer as WebAssembly. The text editor supplies input and selection. The separate cartridge prototype uses HTML and CSS.
+[System Core](https://sim.tasc.run/core/) and the two local QEMU builds share the [native renderer for Home, Status, About and Notes](https://github.com/tasc-run/core/blob/main/firmware/main/ui.c). The browser runs the renderer as WebAssembly. The text editor supplies input and selection. The separate cartridge prototype uses the same face and reading sizes with HTML controls. Its TrueType rasterization can differ from the 1-bit display.
+
+Set **System text** to 12, 14, 15 or 17 px. Use the body size for menu rows, values and actions. Use one step up for headings and keep captions at least 12 px. In each size, tap each Home row and check that Back restores the same selection. Test the same sequence with the keyboard. Repeat after changing Core and restarting. The two browser modes share their local reading preference. The local QEMU monitor keeps a separate preference and reapplies it at boot.
+
+Use matching inputs when checking pixels. On Status and About, the browser identifies WebAssembly and browser storage, while firmware supplies memory, build and target information. The shared test runs the WebAssembly renderer with those same firmware values.
 
 Use the same note, selection and write access at each of the four [Tasc Terminal sizes](https://github.com/tasc-run/core/tree/main/firmware/fonts). Check that the title, status, controls, line wraps and caret move together. Compare 9,600 bytes per frame at 240 × 320 before theme colors or viewport scaling. Run `pnpm firmware:ui` in Workspace for both cores with temporary flash.
 
