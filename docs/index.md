@@ -4,6 +4,8 @@ Early development — establishing the foundations.
 
 The [interaction study](interaction.md) records the current touch and keyboard paths and the next checks for a physical device. See the [milestones](roadmap.md#milestones) for the distinction between browser, emulator and hardware evidence.
 
+The [device profile](../decisions/0005-device-capabilities.md) covers output, input and power policy. Try [the shared controls](https://docs.tasc.run/#note-preview) and compare them with **Settings → Device** in [System Core](https://sim.tasc.run/core/).
+
 The first [draft RFC](../rfcs/0001-cartridge-manifest.md) explores an offline list of application IDs. It is an experiment, not a stable file format. The [roadmap](roadmap.md) separates host checks from hardware work.
 
 ## Work locally

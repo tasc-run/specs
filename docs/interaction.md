@@ -14,6 +14,9 @@ The [cartridge prototype](https://sim.tasc.run/) and [WebAssembly Core](https://
 | Change a paused Timer preset | Tap a preset arrow | Alt then E or X |
 | Start or pause Timer | Tap Start or Pause | Enter |
 | Change text size or theme | Tap a row’s left or right arrow | Move with Alt then E or X and press Enter to cycle |
+| Inspect a device | Settings → Device, then Prev or Next | Select Device, Enter, then Alt and E or X |
+| Change a power preference | Settings → Power, then tap a toggle | Select Power, Enter, then select a row and press Enter |
+| Simulate sleep and wake | Power → Sleep now, then tap | Enter on Sleep now, then press a key |
 | Move through a menu | Tap the desired item to open it | Alt then E (2) moves up, Alt then X (8) moves down |
 | Open the focused item | Tap the item | Enter |
 | Go back | Top-left arrow | Alt then Backspace |
@@ -45,4 +48,4 @@ Use matching inputs when checking pixels. On Status and About, the browser ident
 
 Use the same note, selection and write access at each of the four [Tasc Terminal sizes](https://github.com/tasc-run/core/tree/main/firmware/fonts). Check that the title, status, controls, line wraps and caret move together. Compare 9,600 bytes per frame at 240 × 320 before theme colors or viewport scaling. Run `pnpm firmware:ui` in Workspace for both cores with temporary flash.
 
-Size calibration approximates panel geometry. A shared focus model, native input adapter, command palette, partial-refresh policy and calibrated e-paper simulation remain planned. Applications should describe changes to the UI. The system should own physical panel updates and power policy.
+Size calibration approximates panel geometry. In Hardware lab, select Partial preview and change only one character. Check the update bounds and watch the next change after five partial updates request a full frame. Repeat navigation with Touch off, Buttons and Trackball. A command palette, real input drivers and calibrated e-paper timing remain planned. Applications should describe changes to the UI. The system should own physical panel updates and power policy.

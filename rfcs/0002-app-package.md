@@ -52,9 +52,12 @@ Both arrays are mandatory in v1. A known feature name may occur only once across
 | 5 | `timer` | 11 | `battery` |
 | 12 | `epaper` | 15 | `color` |
 | 13 | `monochrome` | 16 | `partial-refresh` |
-| 14 | `grayscale` | | |
+| 14 | `grayscale` | 17 | `buttons` |
+| | | 18 | `trackball` |
 
 `epaper` identifies an electronic paper target. `monochrome` means a two-tone rendering path. `grayscale` means more than two achromatic levels. `color` requires a chromatic rendering path and `partial-refresh` requires working region updates. Query `touch` separately. Declare `display` even if an app requires a specific panel feature. An app with an optional color path can use a monochrome fallback when bit 15 is disabled.
+
+`buttons` means a navigation pad that emits discrete commands. `trackball` means a directional controller with a press action. Neither bit follows from the presence of a keyboard or touch controller. Both are optional simulated accessories in the browser lab. The baseline T-Deck Pro profile leaves them unset.
 
 Use the [device profile decision](../decisions/0005-device-capabilities.md) to compute the enabled mask. Reject unknown bits, overlapping masks or a missing ABI requirement. Before installation, update and launch, reject a package if any required bit is disabled. A missing optional bit must allow activation. Repeat the check on boot. Keep incompatible installed apps in the catalog.
 
