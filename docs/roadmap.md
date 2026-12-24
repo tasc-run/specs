@@ -21,12 +21,12 @@ Today, the [browser prototype](https://sim.tasc.run/) switches between Essential
 | Stage | Status and next evidence |
 | --- | --- |
 | M0 · Bootstrap | Open. Public repositories, governance, design assets, CI for Core and Web, and repeatable pnpm checks exist. Verify the proposed Nx orchestration and contributor automation against clean, independent checkouts before relying on them. |
-| M1 · Runtime | Experimental. Define a versioned board capability profile, input and display contracts, ABI and memory limits. System frames match in QEMU and WebAssembly with the same inputs. Repeat the test on hardware. |
+| M1 · Runtime | Experimental. Both cores check [device profiles and app requirements](../decisions/0005-device-capabilities.md). Validate physical drivers, input and display contracts, ABI and memory limits. System frames match in QEMU and WebAssembly with the same inputs. Repeat the test on hardware. |
 | M2 · Tasc UI | Shared native system screens and type scale in the Core simulator and local QEMU. Compile a small TSX counter to WebAssembly, route input through a shared focus model and render through a native interface. Check keyboard, touch and e-paper redraws. Document supported primitives and provide a component catalog. |
 | M3 · Applications | Experimental. Validate signed packages, isolation, recovery, permission changes and installation on removable storage. Prove a safe return to the launcher when media or an app is missing. |
 | M4 · Everyday computing | Planned. Build Today, contextual profiles, widgets and Ambient Display. Make Daily Review readable offline and separate recorded facts, open tasks and optional suggestions. |
 | M5 · Connectivity | Fixture previews only. Test iOS pairing, small BLE commands, larger Wi-Fi transfers, offline conflict handling and an optional self-hosted Gateway. Keep AI and MCP access opt-in. |
 | M6 · Outdoor and audio | Planned. Verify offline map viewing, GNSS logging and GPX export independently of routing. Expose audio through a system service for external players. |
-| M7 · Extensibility | Planned. Validate third-party registries, SDK compatibility, mesh radios, accessories and another board. Apps should request capabilities and handle missing hardware. |
+| M7 · Extensibility | Planned. Validate third-party registries, SDK compatibility, mesh radios, accessories and another board. Check feature discovery and fallback behavior on a second hardware profile. |
 
 Propose changes through [public RFCs](../rfcs/README.md). File an issue when there is a specific decision, defect or reproducible test to track.

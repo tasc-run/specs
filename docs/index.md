@@ -14,4 +14,6 @@ Change the RFC and [test vectors](../cartridges/vectors.json) together. See the 
 
 The [selectable Core decision](../decisions/0002-selectable-core.md) describes the shared driver interface, storage compatibility and tests for Rust and TinyGo in QEMU. The [Notes experiment](../decisions/0003-bundled-notes.md) defines how both cores execute bundled Rust and Go WebAssembly apps.
 
+The [device profile decision](../decisions/0005-device-capabilities.md) explains how Core resolves features from the board, driver readiness and policy. Apps can query declared features independently of their permissions.
+
 The [app package draft](../rfcs/0002-app-package.md) describes the binary `.tasc` format and per-app permissions. The [local App Manager](../decisions/0004-local-app-manager.md) handles trusted Notes releases on both cores in QEMU. The cartridge draft still handles symbolic IDs only.

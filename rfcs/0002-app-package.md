@@ -8,38 +8,61 @@ A developer should be able to build a single offline file and inspect what the a
 
 ## Manifest
 
-A packer takes one WebAssembly module and a UTF-8 JSON object with exactly these five fields. Reject duplicate keys, unknown fields, unsupported versions and unknown permissions. The reference CLI limits the JSON input to 4096 bytes.
+A v1 packer takes one WebAssembly module and a UTF-8 JSON object with exactly these seven fields. Reject duplicate keys, unknown fields, unsupported versions and unknown permissions. The reference CLI limits the JSON input to 4096 bytes.
 
 ```json
 {
-  "format": "tasc.app.v0",
+  "format": "tasc.app.v1",
   "id": "notes-rust",
   "revision": 1,
   "abi": "tasc.notes.v0",
-  "permissions": ["notes.read", "notes.write"]
+  "permissions": ["notes.read", "notes.write"],
+  "requires": ["display", "storage"],
+  "optional": ["keyboard", "touch"]
 }
 ```
 
 The ID follows the [cartridge identifier rule](0001-cartridge-manifest.md#decoded-json-rules). It starts with a lowercase ASCII letter and contains 1–32 bytes of lowercase letters, digits or single internal hyphens. Revision is an integer from 1 through 4294967295. The Notes ABI requires read access and optionally requests write access. Permissions are unique and unordered.
 
+## Device features
+
+Both arrays are mandatory in v1. A known feature name may occur only once across both lists. The Notes ABI requires at least `display` and `storage`. An empty optional array is valid. Each bit below identifies a service across all boards. Preserve bit positions when adding services.
+
+| Bit | Name | Bit | Name |
+| ---: | --- | ---: | --- |
+| 0 | `display` | 6 | `wifi` |
+| 1 | `keyboard` | 7 | `bluetooth` |
+| 2 | `touch` | 8 | `gnss` |
+| 3 | `storage` | 9 | `lora` |
+| 4 | `clock` | 10 | `imu` |
+| 5 | `timer` | 11 | `battery` |
+
+Use the [device profile decision](../decisions/0005-device-capabilities.md) to compute the enabled mask. Reject unknown bits, overlapping masks or a missing ABI requirement. Before installation, update and launch, reject a package if any required bit is disabled. A missing optional bit must allow activation. Repeat the check on boot. Keep incompatible installed apps in the catalog.
+
+In addition to the two Notes imports, v1 guests may import `tasc.feature` with signature `(i32) -> i32`. Pass a mask containing exactly one bit. Return 1 when the package declared that bit in either array and the service is currently enabled. Return 0 for all other inputs. For example, a guest declaring optional GNSS can call `feature(1 << 8)` and skip location controls on a zero result. This query grants no access to data or peripherals.
+
 ## Binary layout
 
-A `.tasc` file contains a 48-byte header, one module and a 32-byte trailer. Integers use unsigned little-endian encoding. JSON field order, whitespace and source paths do not enter the file.
+A v1 `.tasc` file contains a 56-byte header, one module and a 32-byte trailer. Integers use unsigned little-endian encoding. JSON field order, whitespace and source paths do not enter the file.
 
 | Offset | Bytes | Meaning |
 | ---: | ---: | --- |
 | 0 | 4 | ASCII `TASC` |
-| 4 | 1 | Format version 0 |
+| 4 | 1 | Format version 1 |
 | 5 | 1 | ABI 1 for `tasc.notes.v0` |
 | 6 | 1 | Requested permissions. Bit 0 means `notes.read` and bit 1 means `notes.write`. Only 1 and 3 are valid. |
 | 7 | 1 | ID length |
 | 8 | 4 | Module length N from 8 through 65536 |
 | 12 | 4 | Revision |
 | 16 | 32 | ASCII ID followed by zero padding |
-| 48 | N | WebAssembly v1 module |
-| 48 + N | 32 | SHA-256 of bytes 0 through 47 + N inclusive |
+| 48 | 4 | Required feature mask |
+| 52 | 4 | Optional feature mask |
+| 56 | N | WebAssembly v1 module |
+| 56 + N | 32 | SHA-256 of bytes 0 through 55 + N inclusive |
 
-Reject nonzero padding, inconsistent lengths, extra bytes and mismatched digests. The entire package is at most 65616 bytes. The ABI requires the imports, exports and call contract in [decision 0003](../decisions/0003-bundled-notes.md). The reference inspector validates WebAssembly and checks names and kinds without instantiation. The firmware checks function signatures, memory and startup behavior before accepting an app.
+Reject nonzero padding, inconsistent lengths, extra bytes and mismatched digests. The entire v1 package is at most 65,624 bytes. The ABI requires the imports, exports and call contract in [decision 0003](../decisions/0003-bundled-notes.md). The reference inspector validates WebAssembly and checks names and kinds without instantiation. The firmware checks function signatures, memory and startup behavior before accepting an app.
+
+Legacy `tasc.app.v0` keeps the first five JSON fields, format byte 0 and its original 48-byte header. The module starts at offset 48, followed immediately by the digest of that header and module. The maximum is 65,616 bytes. Treat these packages as requiring display and storage with no optional bits. They cannot import `tasc.feature`. Never rewrite an existing digest or transfer a grant between formats.
 
 ## Device policy
 
@@ -47,7 +70,7 @@ A matching digest alone cannot establish publisher identity. Bundled releases us
 
 ### Local lifecycle
 
-- Inspect the file without running it. Show its ID, revision, byte count, requested permissions and digest. Require explicit approval before starting a transfer. Bind approval to the inspected bytes and the current device state.
+- Inspect the file without running it. Show its ID, revision, byte count, requested permissions, required and optional features, availability and digest. Require explicit approval before starting a transfer. Bind approval to the inspected bytes and the current device state.
 - Install only an absent ID. Update only an existing ID with a strictly higher revision. An installed package can replace a bundled release. A filename change has no effect on identity or ordering.
 - Verify the staged bytes and load the saved note through the candidate before committing the change. Every new installation and update starts read-only, even for an ID previously granted write access.
 - Removing an app releases its slot and discards its grant. Removal survives reboot, including for built-in IDs. Keep the shared note even if no app remains. A subsequent fresh install can use any valid revision. This rule does not provide permanent rollback protection.

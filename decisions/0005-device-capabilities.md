@@ -1,0 +1,32 @@
+# 0005 · Device profiles and app requirements
+
+**Status** · Experimental in the browser and local QEMU, 24 December 2026.
+
+## Context
+
+A board may include a radio that has no working driver yet. A device may boot without persistent storage. Applications need an answer about the current session without knowing the board name, revision, or choice of Core.
+
+## Decision
+
+The [driver](https://github.com/tasc-run/core/tree/main/firmware/drivers) owns the model ID, display name, revision if known, panel geometry and supported services. Version 1 describes the LILYGO T-Deck Pro family. A virtual adapter supplies only services implemented in that environment. Keep unknown hardware revisions explicit and optional components disabled until identified.
+
+Rust and TinyGo use the same two operations on unsigned 32-bit masks.
+
+```text
+enabled = supported & ready & allowed
+missing = required & ~enabled
+```
+
+A driver reports readiness when initialization succeeds. System policy can restrict this set. A failed storage startup or unconfirmed firmware write removes storage for the rest of that boot. In contrast, denying one guest permission to write leaves the storage service available to other authorized guests.
+
+Apps declare [required and optional features](../rfcs/0002-app-package.md#device-features). Block a launch if any required service is missing. Identify missing features before confirming a transfer and validate the package again on the device. Activation of an incompatible replacement must leave the installed app and its note intact. An app can query its declared services individually with `tasc.feature`. Each data operation still needs an appropriate API and grant.
+
+## Consequences
+
+The [Core simulator](https://sim.tasc.run/core/) and local QEMU provide a virtual panel, keyboard, touch and storage when available. The [Cartridges prototype](https://sim.tasc.run/) adds a browser clock and timer. It allows a temporary Notes draft in memory. The packaged Notes ABI requires persistent storage. The two environments keep their notes separate.
+
+The simulated display remains 240 × 320 at one bit per pixel. The profile does not make arbitrary panel geometries renderable. GNSS, IMU, the battery gauge and radios remain unavailable. A physical implementation needs revision detection, initialization, failure handling and tests on the [reference device](https://github.com/tasc-run/core/issues/1). A new board can reuse the feature IDs and negotiation rule.
+
+## Verification
+
+Run `pnpm firmware:test` from Workspace. On each Core, exercise the guest query, an unavailable optional service, rejection of a required GNSS service, compatibility with v0 packages and preservation of the active note. Inspect the UART output of `features` and `feature gnss`. Compare it with the local monitor. Deny browser storage and confirm that Settings remains accessible when Core cannot start Notes.
