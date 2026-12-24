@@ -6,6 +6,6 @@ The first [draft RFC](../rfcs/0001-cartridge-manifest.md) explores an offline li
 
 ## Work locally
 
-With Node.js 22 or newer, run `node --test` from this repository. The tests check fixture integrity and coverage of the documented rules. To test a consumer, clone [Core](https://github.com/tasc-run/core) alongside this checkout and run `node ../core/src/inspect.mjs --vectors cartridges/vectors.json`.
+With Node.js 22.23.4 or newer, run `node --test` from this repository. The tests check fixture integrity and coverage of the documented rules. To test a consumer, clone [Core](https://github.com/tasc-run/core) alongside this checkout and run `node ../core/src/inspect.mjs --vectors cartridges/vectors.json`.
 
 Change the RFC and [test vectors](../cartridges/vectors.json) together. See the [RFC process](../rfcs/README.md) and [host-first decision](../decisions/0001-host-first.md).

@@ -14,10 +14,10 @@ The first cartridge RFC is a draft. The examples and host checks are available f
 
 ## Development
 
-Use Node.js 22 or later. No package installation is required.
+Use Node.js 22.23.4 or later. No package installation is required.
 
 ```sh
-node --test cartridges/vectors.test.mjs
+node --test cartridges/vectors.test.ts
 ```
 
 See the [development guide](docs/index.md) for examples and limitations.
