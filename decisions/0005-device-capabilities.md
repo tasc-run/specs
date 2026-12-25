@@ -23,7 +23,7 @@ Apps declare [required and optional features](../rfcs/0002-app-package.md#device
 
 ## Consequences
 
-The [Core simulator](https://sim.tasc.run/core/) and local QEMU provide a virtual panel, keyboard, touch, [timer service](0006-event-apps.md) and storage when available. The [Cartridges prototype](https://sim.tasc.run/) adds a browser clock. It allows a temporary Notes draft in memory. The packaged Notes ABI requires persistent storage. The two environments keep their notes separate.
+The [Core simulator](https://sim.tasc.run/core/) and local QEMU provide a virtual panel, keyboard, touch, [timer service](0006-event-apps.md), [device clock](0008-calendar.md) and storage when available. The QEMU clock becomes ready on synchronization. Simulated GNSS fixes remain subject to sensor policy. The [Cartridges prototype](https://sim.tasc.run/) adds a browser clock. It allows a temporary Notes draft in memory. The packaged Notes ABI requires persistent storage. The two environments keep their notes separate.
 
 The simulated display remains 240 × 320 at one bit per pixel. A [panel adapter](https://github.com/tasc-run/core/blob/main/firmware/main/panel.md) fits this logical image to a different geometry, handles quarter turns and projects input back to logical pixels. Packing two tones in grayscale or RGB565 leaves the application color capabilities unchanged. The browser Hardware lab can simulate GNSS readiness, battery states and a Wi-Fi link. The emulators have no physical sensor or radio access. A physical implementation needs revision detection, initialization, failure handling and tests on the [reference device](https://github.com/tasc-run/core/issues/1). A new board can reuse the feature IDs and negotiation rule.
 

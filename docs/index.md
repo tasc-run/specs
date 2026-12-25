@@ -8,6 +8,8 @@ The [device profile](../decisions/0005-device-capabilities.md) covers output, in
 
 The first [draft RFC](../rfcs/0001-cartridge-manifest.md) explores an offline list of application IDs. It is an experiment, not a stable file format. The [roadmap](roadmap.md) separates host checks from hardware work.
 
+[Calendar and device time](../decisions/0008-calendar.md) specifies how Rust and TinyGo handle local time, simulated GPS, one-time appointments and pending reminders. [Try Calendar](https://sim.tasc.run/core/?app=calendar).
+
 ## Work locally
 
 With Node.js 22.23.4 or newer, run `node --test` from this repository. The tests check fixture integrity and coverage of the documented rules. To test a consumer, clone [Core](https://github.com/tasc-run/core) alongside this checkout and run `node ../core/src/inspect.mjs --vectors cartridges/vectors.json`.

@@ -9,8 +9,12 @@ The [cartridge prototype](https://sim.tasc.run/) and [WebAssembly Core](https://
 | Intent | Touch | Simulated keyboard |
 | --- | --- | --- |
 | Open Notes from Home | Tap Notes | N |
-| Open Settings in System Core | Tap Settings below Notes | From the first row press Alt then E twice, then Enter |
-| Open Timer in System Core | Tap Timer below Settings | From the first row press Alt then E, then Enter |
+| Open Settings in System Core | Tap Settings below Notes | From the first row move up three rows with Alt then E and press Enter |
+| Open the event app | Tap Timer or the selected app below Settings | From the first row move up twice with Alt then E and press Enter |
+| Open Calendar | Tap Calendar on Home | From the first row press Alt then E, then Enter |
+| Add an appointment | Choose New, edit fields, select a reminder and save | N, type each field, Enter to advance. Press Alt before each digit on the virtual device |
+| Acknowledge a reminder | Tap the Home banner, then Ack | Open Calendar and press F |
+| Set the clock | Settings → Date & time | From the first Settings row press Alt then E, then Enter |
 | Change a paused Timer preset | Tap a preset arrow | Alt then E or X |
 | Start or pause Timer | Tap Start or Pause | Enter |
 | Change text size or theme | Tap a row’s left or right arrow | Move with Alt then E or X and press Enter to cycle |
@@ -36,7 +40,7 @@ Use Notes to compare a browser, a QEMU run and a physical board. Keep the result
 
 ## System typography and navigation
 
-[System Core](https://sim.tasc.run/core/) and the two local QEMU builds share the [native renderer for Home, Status, About, Notes, Settings and Timer](https://github.com/tasc-run/core/blob/main/firmware/main/ui.c). The browser runs the renderer as WebAssembly. The text editor supplies input and selection. The separate cartridge prototype uses the same face and reading sizes with HTML controls. Its TrueType rasterization can differ from the 1-bit display.
+[System Core](https://sim.tasc.run/core/) and the two local QEMU builds share the [native renderer for Home, Status, About, Notes, Settings, Date & time, Calendar and Timer](https://github.com/tasc-run/core/blob/main/firmware/main/ui.c). The browser runs the renderer as WebAssembly. The text editor supplies input and selection. The separate cartridge prototype uses the same face and reading sizes with HTML controls. Its TrueType rasterization can differ from the 1-bit display.
 
 Open **Home → Settings**. Set **Text size** to 12, 14, 15 or 17 px. Use the body size for menu rows, values and actions. Use one step up for headings and keep captions at least 12 px. In each size, tap each Home row and check that Back restores the same selection. Test the same sequence with the keyboard. Repeat after changing Core and restarting. The two browser modes share their local text size.
 
