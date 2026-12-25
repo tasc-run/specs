@@ -25,6 +25,8 @@ Today, the [browser prototype](https://sim.tasc.run/) switches between Essential
 
 ## Virtual cartridges
 
+[Try encrypted storage](https://sim.tasc.run/core/?secure=1#cartridge-lab) across profiles A–Z. [Secure Storage](../decisions/0013-secure-storage.md) supports guest access using only the cartridge code. Both firmware cores and the browser exercise this flow. Physical media and hardware key protection still require validation.
+
 [Run the two-device lab](https://sim.tasc.run/core/#cartridge-lab) with [virtual media](../decisions/0010-virtual-cartridges.md). Launch Calendar, Clock and Tasks directly or keep a local installation. Take a note and an agenda from A to B, or attach a photo, offline map or SQLite export. Installed Calculator can open [its private SQLite history](../decisions/0011-portable-sqlite.md) directly on the cartridge. The same image can hold a separate [Contacts address book](../decisions/0012-portable-contacts.md) across four SQL3 windows. Both databases work in the browser and local QEMU. Ejecting restores local data. Use sample data only. Attachments are files to carry, with offline map viewing still planned.
 
 [The broader proposal](../rfcs/0003-portable-cartridges.md) includes multiple independent collections, live file access and retained reminders. Validate removal, recovery, confidentiality and physical media before relying on real cartridges.
@@ -35,6 +37,7 @@ Run these commands from [Workspace](https://github.com/tasc-run/workspace/blob/m
 
 | Command | What it checks |
 | --- | --- |
+| `pnpm firmware:secure` | Encrypted local storage, cartridge transfer, upgrade across SDK languages and guest isolation across three devices |
 | `pnpm firmware:sqlite` | [Typed queries, versioned migrations](../decisions/0007-private-sqlite.md), isolation, reboot and [memory use](https://github.com/tasc-run/core/blob/main/docs/sqlite.md) |
 | `pnpm firmware:portable-db` | Calculator’s portable SQL2 history between devices, separate from local history |
 | `pnpm firmware:contacts` | A 64-slot directory across package and Core changes |
