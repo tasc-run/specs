@@ -12,7 +12,7 @@ The [cartridge prototype](https://sim.tasc.run/) and [WebAssembly Core](https://
 | Open Settings in System Core | Tap Settings below Notes | From the first row move up three rows with Alt then E and press Enter |
 | Open the event app | Tap Timer or the selected app below Settings | From the first row move up twice with Alt then E and press Enter |
 | Open Organizer | Tap Organizer on Home | From the first Home row press Alt then E, then Enter |
-| Move a virtual cartridge | Save changes and eject before choosing Device A or Device B. Insert and approve access on that device. | [The simulator and QEMU](../decisions/0010-virtual-cartridges.md) expose the same choices for app source, note, agenda and read-only access. |
+| Move a virtual cartridge | Save changes and eject before choosing Device A or Device B. Insert and approve access on that device. | Use the [cartridge panel](https://sim.tasc.run/core/#cartridge-lab) to select Organizer apps, note, agenda, Calculator history, Contacts and read-only access. |
 | Open Calendar, Clock or Tasks | In Organizer use Prev, Open and Next. Review the release fingerprint on first launch. | Use Up or Down to select an installed app, then Enter |
 | Add an appointment | Choose New, edit the title, date and time, select a reminder and repeat, then Save | Activate the left action for New. Enter advances each field. Use arrows to change the reminder and repeat. |
 | Acknowledge a reminder | Open Organizer → Notifications and select Dismiss | Select Notifications and press Enter to open it. Press Enter to dismiss the selected alert. |
@@ -32,6 +32,10 @@ The [cartridge prototype](https://sim.tasc.run/) and [WebAssembly Core](https://
 In [Organizer](../decisions/0009-organizer.md), the three actions at the bottom change with the current screen. On a computer keyboard, use `[`, Enter and `]` in the simulator, or F1, Enter and F2 in the local QEMU monitor. Use the visible controls when typing text. The device key mapping still needs a physical test.
 
 Back returns to a parent view and Home returns to the launcher. Save edits before leaving. In Notes, plain Backspace edits text, Enter adds a line and the two number combinations type 2 and 8. Cartridge mode autosaves. Core mode has an explicit Save action.
+
+## Declarative app controls
+
+Open [Calculator](https://ui.tasc.run/) and use the HTML controls to enter `6 × 7 =`. Check the result against the native display. Repeat in [System Core](https://sim.tasc.run/core/?app=calculator) with touch disabled, using the [simulated keyboard sequence](https://github.com/tasc-run/workspace/blob/main/docs/index.md#calculator-and-the-app-sdk). Core compiles [system TSX templates](https://github.com/tasc-run/core/tree/main/src/ui) for screens and overlays. Within a grid app, the [compiled grid](../decisions/0006-event-apps.md#button-grid-view) supplies button labels and actions. The host moves focus and routes input to the guest. Notes and Timer use dedicated editor and countdown templates.
 
 ## Next shared test
 
