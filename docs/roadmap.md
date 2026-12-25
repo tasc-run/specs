@@ -25,7 +25,9 @@ Today, the [browser prototype](https://sim.tasc.run/) switches between Essential
 
 ## Virtual cartridges
 
-[Try encrypted storage](https://sim.tasc.run/core/?secure=1#cartridge-lab) across profiles A–Z. [Secure Storage](../decisions/0013-secure-storage.md) supports guest access using only the cartridge code. Both firmware cores and the browser exercise this flow. Physical media and hardware key protection still require validation.
+[Try encrypted storage](https://sim.tasc.run/core/?secure=1#cartridge-lab) across profiles A–Z. Follow the [Secure Storage walkthrough](https://docs.tasc.run/#secure-storage) to move a sample contact from A to B to C and back. A guest needs only the cartridge code. Each private profile stays locked during guest access. Existing records stay where they were written. There is no automatic migration or synchronization.
+
+The [firmware storage path](../decisions/0013-secure-storage.md#device-boundary) authenticates the same encrypted file in Core on Rust and TinyGo. Local QEMU uses a temporary FAT volume in PSRAM. The experimental microSD driver targets T-Deck Pro V1.0 and V1.1. [Hardware validation](https://github.com/tasc-run/core/issues/1) still needs to cover the shared SPI bus, key handling and recovery after an interrupted save.
 
 [Run the two-device lab](https://sim.tasc.run/core/#cartridge-lab) with [virtual media](../decisions/0010-virtual-cartridges.md). Launch Calendar, Clock and Tasks directly or keep a local installation. Take a note and an agenda from A to B, or attach a photo, offline map or SQLite export. Installed Calculator can open [its private SQLite history](../decisions/0011-portable-sqlite.md) directly on the cartridge. The same image can hold a separate [Contacts address book](../decisions/0012-portable-contacts.md) across four SQL3 windows. Both databases work in the browser and local QEMU. Ejecting restores local data. Use sample data only. Attachments are files to carry, with offline map viewing still planned.
 

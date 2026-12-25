@@ -4,7 +4,7 @@ Experimental · Browser simulator and local QEMU on Rust and TinyGo
 
 ## Decision
 
-The user controls a separate random recovery secret for each device and each virtual cartridge. A cartridge can move from A to B without sharing A's device secret. Core alone handles the storage keys. Existing plaintext profiles remain distinct. A plaintext image must never be treated as an encrypted one or silently converted in place.
+The user controls a separate random recovery secret for each device and each cartridge. A cartridge can move from A to B without sharing A's device secret. Core alone handles the storage keys. Existing plaintext profiles remain distinct. A plaintext image must never be treated as an encrypted one or silently converted in place.
 
 Apps can require `storage.protected` at feature bit 19. Hosts must check availability against the active storage provider before exposing protected data. The feature grants no data access by itself. Package identity, selected data source, the database owner, write permission and read-only mounts still apply. Reject an update dropping an existing mandatory protection requirement. See the [Rust and Go contract](https://github.com/tasc-run/core/blob/main/sdk/secure-storage.md).
 
@@ -30,8 +30,16 @@ Check the envelope and size first. Authenticate before parsing or acting on inne
 
 ## Device boundary
 
-In QEMU the firmware authenticates individual private values and database records. The virtual media driver runs on the trusted local host and carries plaintext over the emulated UART while mounted. Physical removable storage needs an on-device driver and a tested key provider before this can be claimed on hardware. Browser profiles, firmware flash and portable media are distinct. Neither a browser device snapshot nor a QEMU flash image is an interchangeable cartridge.
+The ESP-IDF firmware authenticates private values and database records. It also unwraps the cartridge key and authenticates the complete portable image before exposing any of its sources to apps. This path is shared by Rust and TinyGo. Browser profiles, firmware flash and portable media are distinct. To move data between environments, transfer the encrypted `.tascart` file.
+
+In local QEMU, the host sends the sealed image over emulated UART. The firmware uses a temporary FAT volume in PSRAM and returns encrypted saves to the host. The host and UART remain trusted. The monitor handles recovery codes and can read unlocked data. Encryption at rest does not protect a running session from the host.
+
+The board development build requires its own device code on a trusted UART before accepting a separate cartridge code. Guest boot is currently limited to the browser and QEMU.
+
+On the T-Deck Pro, the [SDSPI driver](https://github.com/tasc-run/core/tree/main/firmware/drivers/cartridge) expects an existing FAT microSD card and the same encrypted bytes in `TASC.SEC` at its root. Select V1.0 or V1.1 explicitly. The driver must never format the card. Test the board revision, PSRAM, shared SPI bus, key handling, interrupted saves and recovery on [physical hardware](https://github.com/tasc-run/core/issues/1) before relying on this path.
 
 ## Reproduce
+
+Follow the [browser walkthrough](https://docs.tasc.run/#secure-storage) with sample data. Save a contact on A, edit the same cartridge as a guest on B and C, then verify the last edit on A. Confirm that each device's private records remain unchanged.
 
 Run `node --test` in Core. In Workspace run `pnpm firmware:test` to prepare both images, then `pnpm firmware:secure` against frozen firmware. Follow the [device and cartridge guide](https://github.com/tasc-run/core/blob/main/docs/secure-storage.md) for the UI, backup procedure, security boundary and known limitations.
