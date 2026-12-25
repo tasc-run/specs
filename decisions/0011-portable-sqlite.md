@@ -6,7 +6,7 @@ Experimental · 25 December 2026 · [Try it](https://sim.tasc.run/core/#cartridg
 
 An app can use its existing SDK database on removable media without changing its package. Core binds a verified app identity to a specific database for the duration of a mount. The user chooses the data location independently of the executable. The first owner is Calculator, installed on each device or provided by the browser simulator. The [Organizer packages](0010-virtual-cartridges.md) on the cartridge keep their own transport and permissions.
 
-The reviewed Rust revision 5 and Go revision 6 use the same [SQL2 schema](https://github.com/tasc-run/core/blob/main/examples/calculator/sqlite.json). It holds ten history rows and one completed-operation counter. The user can switch app implementations and either Core without converting the history. Core checks both release identity and schema. An app cannot supply paths, SQL or a schema to open another app’s database. New app owners, paged SQL3 and future schema migrations require separate decisions and compatibility tests.
+The reviewed Rust revision 5 and Go revision 6 use the same [SQL2 schema](https://github.com/tasc-run/core/blob/main/examples/calculator/sqlite.json). It holds ten history rows and one completed-operation counter. The user can switch app implementations and either Core without converting the history. Core checks both release identity and schema. An app cannot supply paths, SQL or a schema to open another app’s database. [Decision 0012](0012-portable-contacts.md) covers the paged SQL3 address book. Further owners and schema migrations require separate decisions and compatibility tests.
 
 ## Storage contract
 
