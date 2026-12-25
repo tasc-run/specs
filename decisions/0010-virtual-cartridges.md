@@ -14,6 +14,8 @@ A fresh insertion gives no Organizer grants for portable categories or applicati
 
 ## Transfer format
 
+[Decision 0011](0011-portable-sqlite.md) extends this format for Calculator. The following fields describe the version 1 base image.
+
 A `.tascart` image is at most 3 MiB including framing. It has an ASCII `TASCART/1` line, a line of 64 lowercase SHA-256 hex characters and the exact UTF-8 bytes of one JSON object. The first two lines end with LF. The digest covers the JSON bytes only. No trailing newline follows the object. Readers require a lossless round trip through JSON.parse and JSON.stringify, including member order, and reject unexpected members. Binary values use canonical padded base64.
 
 | Field | Meaning |
@@ -33,7 +35,7 @@ The portable agenda stores logical rows. A local firmware agenda retains its own
 
 The [bridge](https://github.com/tasc-run/core/blob/main/tools/emulator/cartridge.mjs) validates the image before transferring selected content through the existing App Manager UART. The [firmware driver](https://github.com/tasc-run/core/blob/main/firmware/main/cartridge.c) validates each selected package and data buffer, keeps the three selected executable images in RAM and starts only the foreground guest on demand. No internal installation bank is used. Attachment bytes remain in the host file area.
 
-A transfer begins with `pm cart begin <flags>`. Bits 0 to 3 select apps, portable note, portable agenda and read-only access. Each file has an identifier, length and digest. Chunks contain up to 384 bytes. The package digest excludes the trailer. The data digest covers the entire note or agenda. A missing note represents an empty string. Incomplete transfers cannot mount. Abort discards staging. Mount and eject return to Home.
+A transfer begins with `pm cart begin <flags>`. Bits 0 to 3 select apps, portable note, portable agenda and read-only access. Bit 4 selects Calculator history. Each file has an identifier, length and digest. Chunks contain up to 384 bytes. The package digest excludes the trailer. The data digest covers the entire note or agenda. A missing note represents an empty string. Incomplete transfers cannot mount. Abort discards staging. Mount and eject return to Home.
 
 The firmware emits a complete changed note or agenda to the driver. Before confirming a save to the monitor, the driver checks the previous image, stages and flushes the new file, verifies its bytes, renames it and checks the published copy. An unconfirmed write blocks further edits until ejection and revalidation. A crash before confirmation can lose the in-flight change. Browser storage uses a single replacement under the mount lock and verifies readback. A browser save has the durability guarantees of browser storage only.
 

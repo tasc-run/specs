@@ -110,7 +110,7 @@ Calculator keeps ten operations in `history` and adds `stats.completed` at versi
 - Install and update start read-only. **Enable saving** imports compatible legacy bytes and creates the first image. An existing database requires an exact schema match or a compatible additive migration. Read-only inspection leaves the committed image intact.
 - Core selects storage by installed app slot and validates the package identity. It checks the reference and digest on restore. A failed stage leaves the previous committed image authoritative. An uncertain commit requires a reboot to resolve the selected bank.
 - A successful removal retires both legacy banks and both mapped zones. Reinstalling an ID starts empty. Logical isolation assumes trusted local packages and a trusted monitor. Flash and backups are unencrypted. Removal offers no forensic erasure guarantee.
-- The package header is unchanged. Earlier firmware can ignore an optional export but cannot link an unsupported query or page import. The browser uses its own per-origin storage, and SDK preview data is temporary. Neither validates firmware persistence.
+- The package header is unchanged. Earlier firmware can ignore an optional export but cannot link an unsupported query or page import. Local browser storage is scoped to the origin and SDK preview data is temporary. [Portable Calculator history](0011-portable-sqlite.md) shares a SQLite file with firmware. Local previews do not validate firmware persistence.
 
 ## Verification
 
