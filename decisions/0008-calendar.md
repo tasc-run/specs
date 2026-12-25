@@ -1,6 +1,8 @@
 # 0008 · Shared device time, appointments and reminders
 
-Experimental implementation · 25 December 2026
+Superseded by [0009 · Installable Organizer apps and shared scheduling](0009-organizer.md) · 25 December 2026
+
+This document records the original built-in Calendar and its legacy NVS format. Use 0009 for the current package, migration, permission and reminder contracts.
 
 ## Decision
 

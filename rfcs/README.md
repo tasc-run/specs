@@ -11,3 +11,4 @@ Merging a draft makes it available for review. Acceptance and implementation are
 
 - [0001 · Cartridge manifest](0001-cartridge-manifest.md) — draft
 - [0002 · App packages and permissions](0002-app-package.md) — draft
+- [0003 · Launch from cartridge and take your data with you](0003-portable-cartridges.md) — draft
