@@ -4,6 +4,8 @@ Early development — establishing the foundations.
 
 The [interaction study](interaction.md) records the current touch and keyboard paths and the next checks for a physical device. See the [milestones](roadmap.md#milestones) for the distinction between browser, emulator and hardware evidence.
 
+[Location and safety](location.md) explains who can receive a Find Me message, when a dedicated distress beacon is needed and what finding a lost T-Deck would require.
+
 ## System and applications
 
 [System Core](https://sim.tasc.run/core/) runs the [Rust or TinyGo system](../decisions/0002-selectable-core.md) in a browser. In [local QEMU](https://lab.tasc.run/) the same two implementations use shared drivers and compatible storage. The [device profile](../decisions/0005-device-capabilities.md) combines board features, driver readiness and policy. Apps can query features independently of their permissions.
