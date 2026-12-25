@@ -25,7 +25,7 @@ Today, the [browser prototype](https://sim.tasc.run/) switches between Essential
 
 ## Proposal under review
 
-[Portable cartridges](../rfcs/0003-portable-cartridges.md) would allow launch directly from mounted media. The owner could choose portable, device-local or mixed storage for each compatible data set. Current firmware still requires installation. The v0 cartridge demo cannot launch a package.
+[Portable cartridges](../rfcs/0003-portable-cartridges.md) would allow launch directly from mounted media. The owner could choose portable, device-local or mixed storage for each compatible data set. A locally installed app could also open a portable calendar, notebook, task list, photo album or offline map. Current firmware still requires installation and local data. The v0 cartridge demo cannot launch a package.
 
 ## Milestones
 

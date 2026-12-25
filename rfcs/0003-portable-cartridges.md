@@ -41,6 +41,34 @@ The SDK should expose logical data handles scoped to a mount generation, a data-
 - Verify format version, schema version, required space and recovery support before migration. Preserve a recoverable prior version. An older reader should offer supported read-only access or explain the incompatibility. Never auto-downgrade.
 - Device A must never overwrite edits made on device B from a stale cache. Remount from the cartridge’s committed generation. Concurrent editing, network sync and merge behavior are outside this draft.
 
+## Calendars, notebooks and task lists
+
+Keep **Install on device** in App Manager. A user can carry only the data and use a compatible local app on each device. Local installation, removal or an update must leave the selected data sets intact. A cartridge can also supply both a package and its data.
+
+Choose storage **per collection**, independently of the executable. Use a stable collection identifier, a visible label and a location indicator. Make the save destination explicit when several writable collections are open. Names can coincide. A missing collection stays unavailable until remounted. Saving must never silently create a homonymous local collection.
+
+| Example | On device A | On device B |
+| --- | --- | --- |
+| Notes installed on both devices | Keep a personal notebook locally and a work notebook on the cartridge. | Open the work notebook with Notes. Device A’s personal notes stay on A. |
+| Calendar installed locally | Show a local calendar and a portable project calendar together. Keep only a chosen generic alarm on A. | Open the project calendar with its recurrence rules, time-zone semantics and reminder definitions. Choose alert permissions independently. |
+| Tasks launched from cartridge | Check off an item in a portable list. | Read the completion state and add an item. Remount on A to see the updated list. |
+
+An app can present a combined view without merging databases. Portable records include their attachments, stable IDs and links within that collection. Core must resolve references relative to the collection, including after a change of device. Device notification history, permissions and personal settings stay local by default. Local reminders refer to the collection ID, record ID and revision. Reconcile them after remount without replaying obsolete alerts.
+
+Moving existing notes or a calendar onto a cartridge requires an explicit export or move. Show record and attachment counts and check the destination can be reopened before offering source deletion. Detect duplicates on import and allow cancellation. The current single-note storage and shared 32-slot Organizer store do not implement multiple collections. A future adapter must preserve existing data until a move is confirmed.
+
+## Portable photo libraries and offline maps
+
+The same cartridge can hold an app, a private database and several collections of files. A data-only cartridge should also work with a compatible app already installed on the device. Changing or uninstalling a viewer never deletes the collection.
+
+- **Photos.** Camera can add originals to a selected album. Gallery can browse the same album with a separate read grant. An editor needs an explicit write grant to replace an original or can save a new version. Keep metadata, edits and the album index on the cartridge. Thumbnails are rebuildable. Purge any device cache on eject unless the owner explicitly keeps a local copy.
+- **Offline maps.** Carry named regions with coverage, source, attribution, format, version and integrity metadata. A viewer can request a tile or a byte range without downloading or loading an entire region into RAM. A read-only cartridge can serve maps. Bookmarks, tracks and location history are separate private data sets with their own placement decisions.
+- **Other files.** Use the same collection model for documents, audio or other large assets. Expose bounded streaming reads and writes through Core. A collection grant is scoped to the app, collection, operation and current mount. It never gives arbitrary filesystem access. Show the collection and requesting app on each new device before access.
+
+Keep large originals in files and use a portable index for stable object IDs and metadata. No hard-coded mount paths or device-local database keys should be needed to find an original. Before publishing a new object, stage and verify its bytes, flush them and commit the catalog change. Keep the prior version readable until the new generation is durable. Interrupted transfers must leave either a complete prior generation or a complete new one. Recovery can discard unreferenced staging files. Reject an update before modifying the active copy if space is insufficient.
+
+For example, take a photo on A, eject and open Gallery on B. Only the album grant is needed. A separate installed map viewer on B can use a read-only region from the same cartridge without permission to see the photos. Changes made to that album on B appear on A after remount. There is no automatic cloud account or background replication.
+
 ## Alerts, privacy and loss
 
 Portable-only data leaves no persistent title, database, search index, recent item or alarm on the device. Cancel outstanding alarms and clear on-screen previews at ejection. In mixed mode offer an explicit choice to keep a local reminder. Default to an opaque event reference, a due instant and a generic message, with an expiry and a way to forget it. A disconnected device cannot know about a later edit on another device. Label retained reminders with the last known update and reconcile on reinsertion. Never mark an absent portable database as edited.
@@ -52,6 +80,9 @@ Storage confidentiality, unlocking on a new device, lost-cartridge recovery and 
 - Mount one synthetic cartridge on Rust and TinyGo in the simulator and local QEMU. Launch without changing the firmware, installed package inventory or app partitions.
 - Create Unicode records on A. Eject, open on B with new grants, edit and return to A. Check the same logical rows, schema versions and database integrity. Confirm that the local-only data set on each device is unchanged.
 - Repeat with mixed reminders, revoked grants, absent media, same-ID unrelated packages, expired handles, insufficient space, read-only media, interrupted writes, rollback and incompatible migrations. Inspect the remaining local storage for unapproved copies.
+- With Notes installed on A and B, use two notebooks with the same label. Remove the cartridge mid-edit, check that the local copy was untouched and reopen the portable one on B. Repeat with calendar recurrences, due reminders, completed tasks and attachments. Uninstall and reinstall the viewer without losing either collection.
+- Take a sample photo on A, open it on B and compare the original bytes. Confirm that read-only Gallery cannot overwrite it and a map viewer cannot list the album. Read a region larger than device RAM offline with bounded memory. Check attribution and image metadata on both devices.
+- Interrupt a photo save and a region update during staging and catalog commit. Verify recovery on B, no partial files visible, no silent fallback to internal storage and no stale thumbnails or track history on A.
 - Repeat on the actual driver before claiming safe removal or wake support. Measure startup time, memory, write amplification and recovery time.
 
 An install-only design would consume local storage and require repeated setup. An always-portable design would tie system availability to removable media. The independent choices above accommodate both offline use cases. Catalog encoding, trust roots, storage media and recovery mechanisms are still open for review.
