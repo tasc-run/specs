@@ -23,9 +23,11 @@ Today, the [browser prototype](https://sim.tasc.run/) switches between Essential
 - **Blocked on hardware** — [Core #1](https://github.com/tasc-run/core/issues/1) needs a physical T-Deck Pro. Record the board revision and original firmware before measuring input, display, memory, power and radios. Keep emulator builds off the board.
 - **Open for review** — [Decide how missing apps are handled](https://github.com/tasc-run/specs/issues/1) and [reject stale companion previews](https://github.com/tasc-run/link/issues/1). These decisions affect safe offline use.
 
-## Proposal under review
+## Virtual cartridges
 
-[Portable cartridges](../rfcs/0003-portable-cartridges.md) would allow launch directly from mounted media. The owner could choose portable, device-local or mixed storage for each compatible data set. A locally installed app could also open a portable calendar, notebook, task list, photo album or offline map. Current firmware still requires installation and local data. The v0 cartridge demo cannot launch a package.
+[Run the two-device lab](https://sim.tasc.run/core/#cartridge-lab) with [virtual media](../decisions/0010-virtual-cartridges.md). Launch Calendar, Clock and Tasks directly or keep a local installation. Take a note and an agenda from A to B, or attach a photo, offline map or SQLite export. The same image works in the browser and local QEMU. The original v0 demo only switches profiles.
+
+[The broader proposal](../rfcs/0003-portable-cartridges.md) includes multiple independent collections, live file access and retained reminders. Validate removal, recovery, confidentiality and physical media before relying on real cartridges.
 
 ## Milestones
 

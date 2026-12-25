@@ -1,6 +1,8 @@
 # 0003 · Launch from cartridge and take your data with you
 
-**Draft for review · No runtime support yet.** The current [v0 manifest](0001-cartridge-manifest.md) contains symbolic IDs only. The [v1 app package](0002-app-package.md) and [Organizer](../decisions/0009-organizer.md) keep their current contracts. This proposal does not authorize an application to open a file from a manifest.
+**Draft for review · Partial virtual implementation.** [Decision 0010](../decisions/0010-virtual-cartridges.md) documents the implemented subset. [Try the two-device lab](https://sim.tasc.run/core/#cartridge-lab) with Calendar, Clock, Tasks, a portable note, an agenda and file attachments. The remaining sections describe the broader proposal.
+
+The current [v0 manifest](0001-cartridge-manifest.md) contains symbolic IDs only. The [v1 app package](0002-app-package.md) and [Organizer](../decisions/0009-organizer.md) keep their current contracts. This proposal does not authorize an application to open a file from a manifest.
 
 ## User story
 

@@ -12,6 +12,7 @@ The [cartridge prototype](https://sim.tasc.run/) and [WebAssembly Core](https://
 | Open Settings in System Core | Tap Settings below Notes | From the first row move up three rows with Alt then E and press Enter |
 | Open the event app | Tap Timer or the selected app below Settings | From the first row move up twice with Alt then E and press Enter |
 | Open Organizer | Tap Organizer on Home | From the first Home row press Alt then E, then Enter |
+| Move a virtual cartridge | Save changes and eject before choosing Device A or Device B. Insert and approve access on that device. | [The simulator and QEMU](../decisions/0010-virtual-cartridges.md) expose the same choices for app source, note, agenda and read-only access. |
 | Open Calendar, Clock or Tasks | In Organizer use Prev, Open and Next. Review the release fingerprint on first launch. | Use Up or Down to select an installed app, then Enter |
 | Add an appointment | Choose New, edit the title, date and time, select a reminder and repeat, then Save | Activate the left action for New. Enter advances each field. Use arrows to change the reminder and repeat. |
 | Acknowledge a reminder | Open Organizer → Notifications and select Dismiss | Select Notifications and press Enter to open it. Press Enter to dismiss the selected alert. |
