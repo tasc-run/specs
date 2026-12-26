@@ -1,8 +1,8 @@
 # Specifications and protocols
 
-[Tasc Find](https://tasc.run/find/) is an open protocol experiment for LoRa networks. Read the [packet format](find-network.md) and [test a relay](../find/) without Tasc OS. Begin with the [international repeater guide](find-relay.md) for the bench, solar node and gateway. Then choose the installation region.
+[Tasc Find](https://find.tasc.run/) is an open protocol experiment for LoRa networks. Read the [packet format](https://github.com/tasc-run/find/blob/main/docs/find-network.md) and [test a relay](https://github.com/tasc-run/find/tree/main/find) without Tasc OS. Begin with the [international repeater guide](https://find.tasc.run/guide/) for the bench, solar node and gateway. Then choose the installation region.
 
-[Europe](find-relay/europe.md) · [Americas](find-relay/americas.md) · [Asia and Oceania](find-relay/asia-pacific.md) · [Guida in italiano](find-relay.it.md)
+[Europe](https://find.tasc.run/europe/) · [Americas](https://find.tasc.run/americas/) · [Asia and Oceania](https://find.tasc.run/asia-pacific/) · [Guida in italiano](https://find.tasc.run/it/)
 
 Early development — establishing the foundations.
 
