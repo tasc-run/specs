@@ -1,6 +1,8 @@
 # Specifications and protocols
 
-[Tasc Find](find-network.md) covers the experimental relay protocol. See the [Italian buying and activation guide](find-relay.it.md) for the bench, solar node and gateway.
+[Tasc Find](find-network.md) covers the experimental relay protocol. Begin with the [international repeater guide](find-relay.md) for the bench, solar node and gateway. Then choose the installation region.
+
+[Europe](find-relay/europe.md) · [Americas](find-relay/americas.md) · [Asia and Oceania](find-relay/asia-pacific.md) · [Guida in italiano](find-relay.it.md)
 
 Early development — establishing the foundations.
 

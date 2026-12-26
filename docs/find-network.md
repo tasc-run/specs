@@ -2,7 +2,7 @@
 
 **Status** · Tested with synthetic data, the browser and local QEMU. No radio profile or supported physical repeater has been released. This document describes the experiment and the questions a radio specification must resolve.
 
-[Run it](https://sim.tasc.run/core/?app=finder) · [Device walkthrough](https://github.com/tasc-run/core/blob/main/docs/find-network.md) · [Repeater guide in Italian](find-relay.it.md) · [Serial bench](https://github.com/tasc-run/core/tree/main/firmware/relay)
+[Run it](https://sim.tasc.run/core/?app=finder) · [Device walkthrough](https://github.com/tasc-run/core/blob/main/docs/find-network.md) · [International setup and regional guides](find-relay.md) · [Italiano](find-relay.it.md) · [Serial bench](https://github.com/tasc-run/core/tree/main/firmware/relay)
 
 ## Actors and paths
 
