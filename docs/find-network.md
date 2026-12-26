@@ -4,6 +4,10 @@
 
 [Run it](https://sim.tasc.run/core/?app=finder) · [Device walkthrough](https://github.com/tasc-run/core/blob/main/docs/find-network.md) · [International setup and regional guides](find-relay.md) · [Italiano](find-relay.it.md) · [Serial bench](https://github.com/tasc-run/core/tree/main/firmware/relay)
 
+## Implement a relay independently
+
+Start with the [open protocol project](https://tasc.run/find/) or clone just [Specs](../find/). A repeater implementation can run on a different operating system and use its own transport. Use the [test vectors](../find/vectors.json) to check the packet bytes, expiry and forwarding decisions. Forward the envelope unchanged, increment the separate hop count and preserve elapsed age. The test harness uses UART text for those fields. It defines no over-the-air framing.
+
 ## Actors and paths
 
 ```text
@@ -40,6 +44,8 @@ Each signal uses a fresh 16-byte random ID. The owner holds the per-ticket keys 
 The encrypted fields use big-endian unsigned seconds, two signed 32-bit coordinates in 1/100000 degree units, then unsigned 16-bit metres. [Link](https://github.com/tasc-run/link/blob/main/docs/index.md#tasc-find) binds the header as associated data. A device report is 60 bytes. A witness report is 125 bytes. The serial bench represents each byte with two lowercase hex digits. These sizes exclude radio headers.
 
 Relays reject expired reports at 900 seconds, refuse a third hop and suppress duplicates. A Tasc Node session remembers up to 32 IDs in RAM. The [Gateway](https://github.com/tasc-run/gateway/blob/main/docs/index.md#tasc-find) holds up to eight encrypted packets. It refuses additional packets when full and removes delivered entries after acknowledgement. Clock rollback is rejected. Reconnection cannot recover a packet lost before it reached G. The lab advances time explicitly. Restarting clears the experiment.
+
+In the prototype, the owner generates a fresh 256-bit AES key per device ticket. For a witness report, each side derives a 256-bit P-256 ECDH shared secret using the ticket and ephemeral sender keys. HKDF-SHA-256 uses the 16 raw ticket ID bytes as salt and the UTF-8 bytes of `tasc-find-witness-v1` as info to derive the 256-bit AES key. Both report types use the 12-byte nonce and authenticate the full header (30 or 95 bytes) as AES-GCM additional data. The authentication tag is 128 bits. The test clock uses unsigned whole seconds. Latitude is within ±90 degrees, longitude within ±180 and accuracy ranges from 1 to 65,535 metres. The device timestamp equals issuance time. The owner accepts witness timestamps from issuance through receipt and rejects reports at or beyond ticket expiry. Provisioning real devices remains open.
 
 ## Trust boundaries
 
