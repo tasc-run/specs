@@ -2,6 +2,15 @@
 
 **Early development — establishing the foundations.** Follow the [public project](https://github.com/orgs/tasc-run/projects/1) for active issues. The milestones below describe scope and evidence, without delivery dates. A working experiment in a later milestone does not close an earlier one.
 
+## Help wanted
+
+The [contributors page](https://tasc.run/contributors/#start) lists small changes that can be checked on a computer. Each issue includes setup instructions and acceptance checks. Read the issue and recent comments before starting work.
+
+- [Core #3](https://github.com/tasc-run/core/issues/3) checks UTC separators in the Rust and Go host suites.
+- [Core #4](https://github.com/tasc-run/core/issues/4) covers a failed WebAssembly download in the simulator.
+- [Find #1](https://github.com/tasc-run/find/issues/1) explains two synthetic relay inputs on either side of expiry.
+- [Gateway #1](https://github.com/tasc-run/gateway/issues/1) checks how sync treats a completely empty remote inventory.
+
 ## One device, many identities
 
 Start with a pocket computer that works on its own. Imagine using a quiet desk layout for today's agenda, switching to a trail layout with a route and offline maps, then opening a short review in the evening. A cartridge could supply a launcher, apps, widgets, themes and offline content. A profile could change the layout without changing the card. The owner should be able to recover the device without any card or network.
