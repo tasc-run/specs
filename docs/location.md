@@ -27,7 +27,9 @@ For remote use, keep an appropriate approved PLB independently powered and opera
 
 ### Local simulation
 
-[Find my device](https://sim.tasc.run/core/?app=finder) is a Core setting. Its two test phones are local inputs. They exchange no radio packets, keys, identifiers or positions. The phone slots model roles and provide no authentication. Opening the page leaves discovery off.
+The optional [Tasc Find lab](find-network.md) adds two independently enabled repeaters and an offline queue after pairing. It uses synthetic coordinates and temporary keys. See the [repeater guide in Italian](find-relay.it.md).
+
+[Find my device](https://sim.tasc.run/core/?app=finder) is a Core setting. Its two test phones are local inputs. The Nearby exercise alone exchanges no radio packets, keys, identifiers or positions. The phone slots model roles and provide no authentication. Opening the page leaves discovery off.
 
 | Event | Observable result |
 | --- | --- |

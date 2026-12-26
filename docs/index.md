@@ -1,5 +1,7 @@
 # Specifications and protocols
 
+[Tasc Find](find-network.md) covers the experimental relay protocol. See the [Italian buying and activation guide](find-relay.it.md) for the bench, solar node and gateway.
+
 Early development — establishing the foundations.
 
 The [interaction study](interaction.md) records the current touch and keyboard paths and the next checks for a physical device. See the [milestones](roadmap.md#milestones) for the distinction between browser, emulator and hardware evidence.
