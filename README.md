@@ -4,7 +4,7 @@
 
 Open specifications, protocol proposals, conformance examples and architecture decisions for Tasc.
 
-[Project page](https://specs.tasc.run/) · [Documentation](docs/index.md) · [Roadmap](https://github.com/orgs/tasc-run/projects/1) · [Discussions](https://github.com/tasc-run/.github/discussions) · [Contributing](https://github.com/tasc-run/.github/blob/main/CONTRIBUTING.md)
+[Project page](https://specs.tasc.run/) · [Documentation](docs/index.md) · [Roadmap](https://github.com/orgs/tasc-run/projects/1) · [Discussions](https://github.com/tasc-run/.github/discussions) · [Contributing](https://github.com/tasc-run/.github/blob/main/CONTRIBUTING.md) · [Contributors](CONTRIBUTORS.md)
 
 ## Project status
 
