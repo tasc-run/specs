@@ -6,7 +6,8 @@
 | --- | --- | --- |
 | Share a position with a group | Someone on the same compatible radio network who receives and reads the message | [Find Me](https://github.com/tasc-run/core/tree/main/examples/find-me/) works with synthetic coordinates in the simulator and QEMU. The physical path requires a radio companion and awaits testing. |
 | Alert search and rescue away from mobile coverage | A rescue coordination centre reached through a dedicated distress system | No Cospas-Sarsat transmitter. Use an appropriate approved and registered beacon independently of Tasc. |
-| Locate your own missing T-Deck | The owner using an enrolled finding network | Apple Find My and Google Find Hub are feasibility studies. Neither service is enabled. |
+| Test nearby device recovery | A virtual phone approved in Settings | [Tasc Link · Nearby](https://sim.tasc.run/core/?app=finder) simulates discovery and ringing in the browser and local QEMU. |
+| Locate a missing T-Deck remotely | The owner using an enrolled finding network | Apple Find My and Google Find Hub are feasibility studies. Neither service is enabled. |
 
 ## Sharing one position
 
@@ -24,6 +25,22 @@ For remote use, keep an appropriate approved PLB independently powered and opera
 
 ## Finding a lost T-Deck
 
+### Local simulation
+
+[Find my device](https://sim.tasc.run/core/?app=finder) is a Core setting. Its two test phones are local inputs. They exchange no radio packets, keys, identifiers or positions. The phone slots model roles and provide no authentication. Opening the page leaves discovery off.
+
+| Event | Observable result |
+| --- | --- |
+| Pair, then Request | The device identifies the requesting slot. Reject has focus. Only Allow on the device completes the association within the original 60-second window. |
+| Scan, then Ring | Only the nearby owner can scan. A ring ends on local Stop, 12 seconds or scan expiry after 15 seconds, whichever comes first. |
+| Move away | After 30 seconds the second phone can check for a separation warning and ring the virtual device. It cannot scan as the owner. Return cancels the alert. |
+| Sleep, block sensors or enable battery saver | Pending approval is cancelled. A paired session stays paused until local Resume. |
+| Forget, restart or switch device | The phone association disappears. Guest and mounted-cartridge sessions cannot enroll a device. |
+
+The separation timer is accelerated for testing. There is no motion detection or certified unwanted-tracking protection. [Run the same scenarios](https://github.com/tasc-run/core/blob/main/docs/nearby.md) on both cores. The [Link CLI](https://github.com/tasc-run/link/blob/main/docs/index.md#find-a-simulated-device) addresses only the ordinary local QEMU monitor.
+
+### Commercial finding networks
+
 The [ESP32-S3](https://www.espressif.com/en/products/socs/esp32-s3) includes Bluetooth Low Energy. That makes a local prototype plausible. Joining a commercial finding network requires approval for the product. A phone app alone cannot enroll arbitrary firmware.
 
 - **Apple Find My.** The [Find My accessory program](https://developer.apple.com/find-my/) provides the specifications through MFi. Confirm product eligibility, hardware requirements and the [MFi certification process](https://mfi.apple.com/en/how-it-works.html) before committing to a design.
@@ -34,6 +51,6 @@ The [ESP32-S3](https://www.espressif.com/en/products/socs/esp32-s3) includes Blu
 1. Keep device recovery off by default. Put setup in Core Settings, separate from Find Me. Only the owner can enroll the device. Offer an equal choice between approved networks. Never run both at once.
 2. Keep network credentials and ownership on the device. Never copy them with a cartridge, include them in debug traces or expose them to apps. A guest mounting a cartridge cannot enroll the host. Require owner removal and reset before switching or transferring ownership.
 3. Make the current state visible. Support ringing, identification by a non-owner, clear disablement instructions and unwanted-tracking alerts. Verify an audible transducer is actually fitted and meets the chosen program's requirements. A connector or headphone output alone gives no such assurance. See the [V1.0 schematic](https://github.com/Xinyuan-LilyGO/T-Deck-Pro/blob/e3246046972716edd5f264a6047ba3572a851b23/hardware/T-Deckpro%20v1.0%2024-05-16/T-DeckPro%20V1.0%2024-05-16.pdf) and [V1.1 schematic](https://github.com/Xinyuan-LilyGO/T-Deck-Pro/blob/02b3e82a64926a1d9f907f3b5538a40d1e48795c/hardware/T-Deckpro%20v1.1%2025-09-15/H693%20H779%20T-DeckPro%20V1.1%2025-09-15.pdf), pages 5–6.
-4. First simulate pairing, separation, ringing, reset, owner removal and switching with synthetic devices. On a board measure BLE reception, power draw during sleep, ring audibility, key isolation and reset behaviour. Make no off-power claim without a separately powered and tested subsystem.
+4. Repeat the simulated pairing, separation, reset and owner removal checks on the target board. Measure BLE reception, power draw during sleep, ring audibility, key isolation and reset behaviour. Make no off-power claim without a separately powered and tested subsystem.
 
-A local Bluetooth proximity test could verify nearby discovery before either network is available. It cannot provide remote location through participating phones. No partner enrollment or hardware approval has been initiated.
+Actual Bluetooth proximity remains untested. The simulator cannot provide remote location through participating phones. No partner enrollment or hardware approval has been initiated.

@@ -4,7 +4,7 @@ Early development — establishing the foundations.
 
 The [interaction study](interaction.md) records the current touch and keyboard paths and the next checks for a physical device. See the [milestones](roadmap.md#milestones) for the distinction between browser, emulator and hardware evidence.
 
-[Location and safety](location.md) explains who can receive a Find Me message, when a dedicated distress beacon is needed and what finding a lost T-Deck would require.
+[Location and safety](location.md) explains who can receive a Find Me message, when a dedicated distress beacon is needed and how to [try a local separation alert](https://sim.tasc.run/core/?app=finder) and what real device recovery would require.
 
 ## System and applications
 
